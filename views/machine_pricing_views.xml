@@ -1,7 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
-    <!-- Machine Pricing List -->
     <record id="view_agri_machine_pricing_list" model="ir.ui.view">
         <field name="name">agri.machine.pricing.list</field>
         <field name="model">agri.machine.pricing</field>
@@ -12,27 +11,34 @@
                 <field name="billing_unit"/>
                 <field name="rate"/>
                 <field name="currency_id"/>
+                <field name="product_id"/>
                 <field name="active"/>
             </list>
         </field>
     </record>
 
-    <!-- Machine Pricing Form -->
     <record id="view_agri_machine_pricing_form" model="ir.ui.view">
         <field name="name">agri.machine.pricing.form</field>
         <field name="model">agri.machine.pricing</field>
         <field name="arch" type="xml">
             <form string="Machine Pricing">
                 <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Machine / Service Name"/>
+                        </h1>
+                    </div>
+
                     <group>
-                        <group>
-                            <field name="name"/>
+                        <group string="Pricing Details">
                             <field name="machine_type"/>
                             <field name="billing_unit"/>
-                        </group>
-                        <group>
                             <field name="rate"/>
                             <field name="currency_id"/>
+                        </group>
+
+                        <group string="Invoice Configuration">
+                            <field name="product_id"/>
                             <field name="active"/>
                         </group>
                     </group>
@@ -41,11 +47,32 @@
         </field>
     </record>
 
-    <!-- Machine Pricing Action -->
+    <record id="view_agri_machine_pricing_search" model="ir.ui.view">
+        <field name="name">agri.machine.pricing.search</field>
+        <field name="model">agri.machine.pricing</field>
+        <field name="arch" type="xml">
+            <search string="Search Machine Pricing">
+                <field name="name"/>
+                <field name="machine_type"/>
+                <filter
+                    name="active"
+                    string="Active"
+                    domain="[('active', '=', True)]"
+                />
+                <filter
+                    name="inactive"
+                    string="Archived"
+                    domain="[('active', '=', False)]"
+                />
+            </search>
+        </field>
+    </record>
+
     <record id="action_agri_machine_pricing" model="ir.actions.act_window">
         <field name="name">Machine Pricing</field>
         <field name="res_model">agri.machine.pricing</field>
         <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_agri_machine_pricing_search"/>
     </record>
 
 </odoo>

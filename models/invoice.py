@@ -5,7 +5,6 @@ from odoo.exceptions import ValidationError, UserError
 class AccountMove(models.Model):
     _inherit = 'account.move'
 
-    # Agriculture invoice references
     agri_job_log_id = fields.Many2one(
         'agri.job.log',
         string='Agriculture Job',
@@ -31,7 +30,6 @@ class AccountMove(models.Model):
         copy=False
     )
 
-    # Validate agriculture invoice references
     @api.constrains(
         'agri_job_log_id',
         'agri_tool_rental_id',
@@ -40,15 +38,12 @@ class AccountMove(models.Model):
     )
     def _check_agri_invoice_links(self):
         for rec in self:
-
             if rec.agri_job_log_id and rec.agri_tool_rental_id:
                 raise ValidationError(
                     _('An invoice cannot be linked to both a job and a rental.')
                 )
 
-            if not (
-                rec.agri_job_log_id or rec.agri_tool_rental_id
-            ):
+            if not (rec.agri_job_log_id or rec.agri_tool_rental_id):
                 continue
 
             if rec.move_type != 'out_invoice':
@@ -68,9 +63,7 @@ class AccountMove(models.Model):
                     )
 
             if rec.agri_tool_rental_id:
-                if rec.agri_tool_rental_id.state not in (
-                    'returned', 'damaged'
-                ):
+                if rec.agri_tool_rental_id.state not in ('returned', 'damaged'):
                     raise ValidationError(
                         _('Tool rental must be returned or marked damaged before invoicing.')
                     )
@@ -80,21 +73,16 @@ class AccountMove(models.Model):
                         _('Invoice customer must match the rental farmer.')
                     )
 
-    # Generate invoice for completed machine job
     def action_generate_agri_job_invoice(self):
         self.ensure_one()
 
         job = self.agri_job_log_id
 
         if not job:
-            raise UserError(
-                _('Please select an agriculture job first.')
-            )
+            raise UserError(_('Please select an agriculture job first.'))
 
         if job.state != 'completed':
-            raise UserError(
-                _('Only completed jobs can be invoiced.')
-            )
+            raise UserError(_('Only completed jobs can be invoiced.'))
 
         existing = self.search([
             ('agri_job_log_id', '=', job.id),
@@ -104,9 +92,7 @@ class AccountMove(models.Model):
         ], limit=1)
 
         if existing:
-            raise UserError(
-                _('An invoice already exists for this job.')
-            )
+            raise UserError(_('An invoice already exists for this job.'))
 
         machine_type = self._get_machine_type(job)
 
@@ -117,7 +103,12 @@ class AccountMove(models.Model):
 
         if not pricing:
             raise UserError(
-                _('Machine pricing configuration not found.')
+                _('Active machine pricing configuration was not found.')
+            )
+
+        if not pricing.product_id:
+            raise UserError(
+                _('Please select an invoice service product in Machine Pricing.')
             )
 
         if pricing.billing_unit == 'hour':
@@ -130,24 +121,13 @@ class AccountMove(models.Model):
                 _('Job billing quantity must be greater than zero.')
             )
 
-        product = self.env['product.product'].search([
-            ('name', '=', pricing.name),
-            ('sale_ok', '=', True),
-        ], limit=1)
-
-        if not product:
-            raise UserError(
-                _('Create a saleable service product named "%s" first.')
-                % pricing.name
-            )
-
         invoice = self.create({
             'move_type': 'out_invoice',
             'partner_id': job.farmer_id.id,
             'agri_job_log_id': job.id,
             'agri_invoice_type': 'job',
             'invoice_line_ids': [(0, 0, {
-                'product_id': product.id,
+                'product_id': pricing.product_id.id,
                 'name': pricing.name,
                 'quantity': quantity,
                 'price_unit': pricing.rate,
@@ -162,17 +142,15 @@ class AccountMove(models.Model):
             'target': 'current',
         }
 
-    # Machine type mapping
     def _get_machine_type(self, job):
         raise UserError(
             _(
                 'Machine type mapping is not configured yet. '
-                'Connect this method to the actual machine model field '
+                'It will be connected to the actual machine model '
                 'during Person 2 integration.'
             )
         )
 
-    # Generate invoice for returned or damaged tool rental
     def action_generate_agri_rental_invoice(self):
         self.ensure_one()
 

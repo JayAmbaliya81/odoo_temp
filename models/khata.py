@@ -11,7 +11,8 @@ class AgriKhataEntry(models.Model):
         string='Transaction Reference',
         required=True,
         default='New',
-        copy=False
+        copy=False,
+        readonly=True
     )
 
     farmer_id = fields.Many2one(
@@ -87,6 +88,17 @@ class AgriKhataEntry(models.Model):
 
     notes = fields.Text(string='Notes')
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', 'New') == 'New':
+                vals['name'] = (
+                    self.env['ir.sequence'].next_by_code(
+                        'agri.khata.entry'
+                    ) or 'New'
+                )
+        return super().create(vals_list)
+
     @api.constrains('amount')
     def _check_amount(self):
         for rec in self:
@@ -152,7 +164,8 @@ class ResPartner(models.Model):
 
     @api.depends(
         'agri_khata_entry_ids.amount',
-        'agri_khata_entry_ids.entry_type'
+        'agri_khata_entry_ids.entry_type',
+        'agri_khata_entry_ids.currency_id'
     )
     def _compute_agri_balances(self):
         for partner in self:
@@ -173,7 +186,4 @@ class ResPartner(models.Model):
             partner.agri_total_charges = charges
             partner.agri_total_payments = payments
             partner.agri_outstanding_balance = charges - payments
-            partner.agri_currency_id = (
-                partner.company_id.currency_id
-                or self.env.company.currency_id
-            )
+            partner.agri_currency_id = self.env.company.currency_id

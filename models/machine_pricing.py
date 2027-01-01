@@ -5,7 +5,8 @@ from odoo.exceptions import ValidationError
 class AgriMachinePricing(models.Model):
     _name = 'agri.machine.pricing'
     _description = 'Agriculture Machine Pricing'
-    _order = 'name'
+    _rec_name = 'name'
+    _order = 'machine_type'
 
     name = fields.Char(
         string='Machine / Service Name',
@@ -32,15 +33,23 @@ class AgriMachinePricing(models.Model):
     )
 
     rate = fields.Monetary(
-        string='Rate',
+        string='Rental Rate',
         required=True,
         currency_field='currency_id'
     )
 
     currency_id = fields.Many2one(
         'res.currency',
+        string='Currency',
         required=True,
         default=lambda self: self.env.company.currency_id
+    )
+
+    product_id = fields.Many2one(
+        'product.product',
+        string='Invoice Service Product',
+        domain="[('sale_ok', '=', True)]",
+        help='Select the service product used on customer invoices.'
     )
 
     active = fields.Boolean(
@@ -53,13 +62,13 @@ class AgriMachinePricing(models.Model):
         for rec in self:
             if rec.rate <= 0:
                 raise ValidationError(
-                    _('Rate must be greater than zero.')
+                    _('Rental rate must be greater than zero.')
                 )
 
     _sql_constraints = [
         (
-            'unique_machine_pricing',
-            'UNIQUE(machine_type)',
-            'Pricing already exists for this machine type.'
+            'unique_machine_type',
+            'unique(machine_type)',
+            'Pricing for this machine type already exists.'
         )
     ]

@@ -77,20 +77,24 @@ class AgriOperatorPayout(models.Model):
         required=True
     )
 
-    payment_date = fields.Date(
-        string='Payment Date'
-    )
+    payment_date = fields.Date(string='Payment Date')
+    notes = fields.Text(string='Notes')
 
-    notes = fields.Text(
-        string='Notes'
-    )
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('name', 'New') == 'New':
+                vals['name'] = (
+                    self.env['ir.sequence'].next_by_code(
+                        'agri.operator.payout'
+                    ) or 'New'
+                )
+        return super().create(vals_list)
 
     @api.depends('billable_hours', 'hourly_rate')
     def _compute_total_payout(self):
         for rec in self:
-            rec.total_payout = (
-                rec.billable_hours * rec.hourly_rate
-            )
+            rec.total_payout = rec.billable_hours * rec.hourly_rate
 
     @api.constrains('job_log_id')
     def _check_completed_job(self):
@@ -122,7 +126,6 @@ class AgriOperatorPayout(models.Model):
                 raise UserError(
                     _('Only draft payouts can be approved.')
                 )
-
             rec.payment_status = 'approved'
 
     def action_mark_paid(self):
@@ -131,8 +134,6 @@ class AgriOperatorPayout(models.Model):
                 raise UserError(
                     _('Only approved payouts can be marked as paid.')
                 )
-
             if not rec.payment_date:
                 rec.payment_date = fields.Date.context_today(rec)
-
             rec.payment_status = 'paid'

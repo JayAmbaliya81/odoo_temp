@@ -6,19 +6,19 @@ class AgriToolRentalBilling(models.Model):
 
     rental_days = fields.Integer(
         string='Rental Days',
-        compute='_compute_amounts',
+        compute='_compute_agri_rental_amounts',
         store=True,
     )
 
     rental_charge = fields.Float(
         string='Basic Rental Charge (₹)',
-        compute='_compute_amounts',
+        compute='_compute_agri_rental_amounts',
         store=True,
     )
 
     total_charge = fields.Float(
         string='Total Rental Bill (₹)',
-        compute='_compute_amounts',
+        compute='_compute_agri_rental_amounts',
         store=True,
     )
 
@@ -30,10 +30,8 @@ class AgriToolRentalBilling(models.Model):
         'deposit_amount',
         'damage_deduction',
     )
-    def _compute_amounts(self):
+    def _compute_agri_rental_amounts(self):
         for rec in self:
-            # Use actual return date when available.
-            # Otherwise, use expected return date.
             end_date = (
                 rec.actual_return_date
                 or rec.expected_return_date
@@ -42,14 +40,18 @@ class AgriToolRentalBilling(models.Model):
             rental_days = 0
             if rec.checkout_date and end_date:
                 rental_days = max(
-                    1, (end_date - rec.checkout_date).days + 1
+                    1,
+                    (end_date - rec.checkout_date).days + 1
                 )
 
             late_days = 0
             if rec.actual_return_date and rec.expected_return_date:
                 late_days = max(
                     0,
-                    (rec.actual_return_date - rec.expected_return_date).days
+                    (
+                        rec.actual_return_date
+                        - rec.expected_return_date
+                    ).days
                 )
 
             rental_charge = rental_days * rec.daily_rate
@@ -68,8 +70,11 @@ class AgriToolRentalBilling(models.Model):
             rec.total_charge = total_charge
 
             rec.refund_amount = max(
-                0.0, rec.deposit_amount - total_charge
+                0.0,
+                rec.deposit_amount - total_charge
             )
+
             rec.extra_amount_due = max(
-                0.0, total_charge - rec.deposit_amount
+                0.0,
+                total_charge - rec.deposit_amount
             )

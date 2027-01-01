@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_agri_tool_rental_form_billing_inherit"
+            model="ir.ui.view">
+
+        <field name="name">
+            agri.tool.rental.form.billing.inherit
+        </field>
+
+        <field name="model">agri.tool.rental</field>
+
+        <field name="inherit_id" ref="odoo_temp.view_agri_tool_rental_form"/>
+
+        <field name="arch" type="xml">
+
+            <xpath expr="//sheet/group" position="after">
+                <group string="Rental Billing &amp; Settlement">
+
+                    <group string="Rental Calculation">
+                        <field name="rental_days" readonly="1"/>
+                        <field name="rental_charge" readonly="1"/>
+                        <field name="late_days" readonly="1"/>
+                        <field name="late_fee" readonly="1"/>
+                    </group>
+
+                    <group string="Final Settlement">
+                        <field name="deposit_amount"/>
+                        <field name="damage_deduction"/>
+                        <field name="total_charge" readonly="1"/>
+                        <field name="refund_amount" readonly="1"/>
+                        <field name="extra_amount_due" readonly="1"/>
+                    </group>
+
+                </group>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>
