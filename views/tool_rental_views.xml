@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_agri_tool_rental_list" model="ir.ui.view">
+        <field name="name">agri.tool.rental.list</field>
+        <field name="model">agri.tool.rental</field>
+        <field name="arch" type="xml">
+            <list string="Small Tools Rentals">
+                <field name="name"/>
+                <field name="farmer_id"/>
+                <field name="tool_name"/>
+                <field name="checkout_date"/>
+                <field name="expected_return_date"/>
+                <field name="actual_return_date"/>
+                <field name="late_days"/>
+                <field name="late_fee"/>
+                <field name="damage_deduction"/>
+                <field name="refund_amount"/>
+                <field name="extra_amount_due"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'rented'"
+                       decoration-success="state == 'returned'"
+                       decoration-danger="state == 'damaged'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_agri_tool_rental_form" model="ir.ui.view">
+        <field name="name">agri.tool.rental.form</field>
+        <field name="model">agri.tool.rental</field>
+        <field name="arch" type="xml">
+            <form string="Small Tools Rental">
+                <header>
+                    <button name="action_mark_returned" string="Mark Returned" type="object"
+                            class="btn-primary" invisible="state != 'rented'"/>
+                    <button name="action_mark_damaged" string="Mark Damaged" type="object"
+                            class="btn-secondary" invisible="state != 'rented'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="rented,returned,damaged"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Rental Details">
+                            <field name="farmer_id"/>
+                            <field name="tool_name"/>
+                            <field name="checkout_date"/>
+                            <field name="expected_return_date"/>
+                            <field name="actual_return_date"/>
+                        </group>
+                        <group string="Deposit &amp; Settlement">
+                            <field name="daily_rate"/>
+                            <field name="deposit_amount"/>
+                            <field name="damage_deduction"/>
+                            <field name="late_days"/>
+                            <field name="late_fee"/>
+                            <field name="refund_amount"/>
+                            <field name="extra_amount_due"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Tool Condition" name="condition">
+                            <group>
+                                <field name="condition_out" placeholder="Condition when handed over to farmer..."/>
+                                <field name="condition_in" placeholder="Condition upon return, any damage notes..."/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_agri_tool_rental_search" model="ir.ui.view">
+        <field name="name">agri.tool.rental.search</field>
+        <field name="model">agri.tool.rental</field>
+        <field name="arch" type="xml">
+            <search string="Small Tools Rentals">
+                <field name="name"/>
+                <field name="farmer_id"/>
+                <field name="tool_name"/>
+                <filter string="Rented" name="rented" domain="[('state', '=', 'rented')]"/>
+                <filter string="Returned" name="returned" domain="[('state', '=', 'returned')]"/>
+                <filter string="Damaged" name="damaged" domain="[('state', '=', 'damaged')]"/>
+                <separator/>
+                <filter string="Farmer" name="group_farmer" context="{'group_by': 'farmer_id'}"/>
+                <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                <filter string="Checkout Date" name="group_checkout" context="{'group_by': 'checkout_date'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_agri_tool_rental" model="ir.actions.act_window">
+        <field name="name">Small Tools Rental</field>
+        <field name="res_model">agri.tool.rental</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_agri_tool_rental"
+              name="Small Tools Rental"
+              parent="menu_agri_field_tools_root"
+              action="action_agri_tool_rental"
+              sequence="30"/>
+</odoo>

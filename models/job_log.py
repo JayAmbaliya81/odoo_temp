@@ -47,6 +47,7 @@ class AgriJobLog(models.Model):
     field_photo = fields.Binary(string='Field Photo', attachment=True)
     farmer_confirmed = fields.Boolean(string='Farmer Confirmed', default=False)
     notes = fields.Text(string='Notes')
+    diesel_log_ids = fields.One2many('agri.diesel.log', 'job_log_id', string='Diesel Logs')
 
     @api.depends('start_hour_meter', 'end_hour_meter', 'downtime_hours')
     def _compute_hours(self):
@@ -70,3 +71,9 @@ class AgriJobLog(models.Model):
             if vals.get('name', 'New') == 'New':
                 vals['name'] = self.env['ir.sequence'].next_by_code('agri.job.log') or 'New'
         return super().create(vals_list)
+
+    def action_start_job(self):
+        self.write({'state': 'in_progress'})
+
+    def action_complete_job(self):
+        self.write({'state': 'completed'})

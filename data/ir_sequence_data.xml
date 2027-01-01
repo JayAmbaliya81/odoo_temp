@@ -8,5 +8,19 @@
             <field name="padding">4</field>
             <field name="company_id" eval="False"/>
         </record>
+        <record id="seq_agri_diesel_log" model="ir.sequence">
+            <field name="name">Diesel Log</field>
+            <field name="code">agri.diesel.log</field>
+            <field name="prefix">DSL/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_agri_tool_rental" model="ir.sequence">
+            <field name="name">Small Tools Rental</field>
+            <field name="code">agri.tool.rental</field>
+            <field name="prefix">TRL/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
     </data>
 </odoo>

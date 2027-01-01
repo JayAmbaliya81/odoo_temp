@@ -9,6 +9,8 @@
         'data/ir_sequence_data.xml',
         'views/menus.xml',
         'views/job_log_views.xml',
+        'views/diesel_log_views.xml',
+        'views/tool_rental_views.xml',
     ],
     'installable': True,
     'application': True,
