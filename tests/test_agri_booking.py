@@ -100,7 +100,7 @@ class TestAgriBooking(TransactionCase):
             'farmer_id': self.farmer_ram.id,
             'field_id': self.field_ram_east.id,
             'request_source': 'missed_call',
-            'service_type': 'seed_drill',
+            'service_type': 'small_tools',
             'preferred_datetime': datetime(2027, 6, 20, 8, 30, 0),
         })
         self.assertEqual(booking.state, 'inquiry')

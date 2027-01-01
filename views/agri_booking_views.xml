@@ -17,6 +17,8 @@
                 <field name="village_id"/>
                 <field name="field_id" optional="show"/>
                 <field name="area_acres" sum="Total Acres"/>
+                <field name="dispatch_state" optional="show"/>
+                <field name="dispatch_start" optional="hide"/>
                 <field name="service_type"/>
                 <field name="crop" optional="show"/>
                 <field name="request_source" optional="show"/>
@@ -42,14 +44,18 @@
                 <header>
                     <button name="action_confirm" string="Confirm" type="object"
                             class="btn-primary" invisible="state != 'inquiry'"/>
+                    <button name="action_confirm" string="Queue for Dispatch" type="object"
+                            invisible="dispatch_state or state != 'confirmed' or service_type == 'small_tools'"/>
+                    <button name="action_open_dispatch" string="Open Dispatch" type="object"
+                            groups="odoo_temp.group_machine_manager" invisible="not dispatch_state"/>
                     <button name="action_schedule" string="Mark Scheduled" type="object"
-                            class="btn-primary" invisible="state != 'confirmed'"/>
+                            class="btn-primary" invisible="state != 'confirmed' or service_type != 'small_tools'"/>
                     <button name="action_start" string="Start Work" type="object"
-                            class="btn-primary" invisible="state != 'scheduled'"/>
+                            class="btn-primary" invisible="dispatch_state or state != 'scheduled'"/>
                     <button name="action_done" string="Mark Done" type="object"
-                            class="btn-success" invisible="state != 'in_progress'"/>
+                            class="btn-success" invisible="dispatch_state or state != 'in_progress'"/>
                     <button name="action_send_hindi_confirmation"
-                            string="Send Confirmation"
+                            string="Log Confirmation"
                             type="object"
                             class="btn-secondary"
                             invisible="state == 'cancelled'"/>
@@ -58,7 +64,7 @@
                             type="object"
                             class="btn-secondary"/>
                     <button name="action_cancel" string="Cancel" type="object"
-                            invisible="state in ('done', 'cancelled')"/>
+                            invisible="state in ('done', 'cancelled') or dispatch_state == 'in_progress'"/>
                     <button name="action_reset_inquiry" string="Reset to Inquiry" type="object"
                             invisible="state != 'cancelled'"/>
                     <field name="state" widget="statusbar"
@@ -67,7 +73,7 @@
                 <sheet>
                     <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-danger"
                             invisible="state != 'cancelled'"/>
-                    <widget name="web_ribbon" title="Hindi SMS Sent" bg_color="text-bg-success"
+                    <widget name="web_ribbon" title="Hindi Confirmation Logged" bg_color="text-bg-success"
                             invisible="not confirmation_sent or state == 'cancelled'"/>
                     <div class="oe_title">
                         <label for="name"/>
@@ -79,24 +85,28 @@
                         <group string="Farmer &amp; Field">
                             <field name="farmer_id"
                                    context="{'default_is_farmer': True}"
-                                   readonly="state in ('done', 'cancelled')"/>
+                                   readonly="dispatch_state or state in ('done', 'cancelled')"/>
                             <field name="farmer_phone"/>
                             <field name="field_id"
                                    domain="[('farmer_id', '=', farmer_id)]"
                                    context="{'default_farmer_id': farmer_id, 'default_village_id': village_id}"
-                                   readonly="state in ('done', 'cancelled')"/>
-                            <field name="village_id" readonly="state in ('done', 'cancelled')"/>
+                                   readonly="dispatch_state or state in ('done', 'cancelled')"/>
+                            <field name="village_id" readonly="dispatch_state or state in ('done', 'cancelled')"/>
                             <field name="district_id"/>
                             <field name="bigha_to_acre"/>
-                            <field name="area_bigha" readonly="state in ('done', 'cancelled')"/>
-                            <field name="area_acres" readonly="state in ('done', 'cancelled')"/>
+                            <field name="area_bigha" readonly="dispatch_state or state in ('done', 'cancelled')"/>
+                            <field name="area_acres" readonly="dispatch_state or state in ('done', 'cancelled')"/>
                         </group>
                         <group string="Booking Intake &amp; Service">
                             <field name="request_source" readonly="state in ('done', 'cancelled')"/>
-                            <field name="service_type" readonly="state in ('done', 'cancelled')"/>
+                            <field name="service_type" readonly="dispatch_state or state in ('scheduled', 'in_progress', 'done', 'cancelled')"/>
                             <field name="crop" readonly="state in ('done', 'cancelled')"/>
                             <field name="preferred_datetime" readonly="state in ('done', 'cancelled')"/>
                             <field name="booking_timestamp"/>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   readonly="dispatch_state or state in ('done', 'cancelled')"/>
+                            <field name="dispatch_state" invisible="not dispatch_state"/>
+                            <field name="dispatch_start" invisible="dispatch_state not in ('planned', 'in_progress', 'done')"/>
                             <field name="standard_rate"/>
                             <field name="rate_unit"/>
                             <field name="agreed_rate" readonly="not apply_group_rate or state in ('done', 'cancelled')"/>
@@ -106,7 +116,7 @@
                         <page string="Group Booking &amp; Agreed Rate" name="group_booking">
                             <group>
                                 <group>
-                                    <field name="is_group_booking" readonly="state in ('done', 'cancelled')"/>
+                                    <field name="is_group_booking" readonly="dispatch_state or state in ('done', 'cancelled')"/>
                                     <field name="group_name"
                                            invisible="not is_group_booking"
                                            placeholder="e.g. Kampel 20-Family Sowing Group"/>
@@ -249,8 +259,8 @@
                                     <div class="d-flex align-items-center gap-1">
                                         <span t-if="record.confirmation_sent.raw_value"
                                               class="badge text-bg-success"
-                                              title="Hindi confirmation sent">
-                                            Hindi Sent
+                                              title="Hindi confirmation logged">
+                                            Hindi Logged
                                         </span>
                                         <field name="activity_ids" widget="kanban_activity"/>
                                     </div>
@@ -272,7 +282,7 @@
                 Log your first farmer equipment booking
             </p>
             <p>
-                Capture phone calls, missed calls, and WhatsApp voice notes, pick saved fields, and send Hindi confirmations in one click.
+                Capture phone calls, missed calls, and WhatsApp voice notes, pick saved fields, and log Hindi confirmations in one click.
             </p>
         </field>
     </record>

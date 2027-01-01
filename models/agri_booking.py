@@ -7,6 +7,12 @@ from .agri_field import CROP_SELECTION
 from .agri_group_rate import RATE_UNIT_SELECTION, SERVICE_RATES, SERVICE_SELECTION
 
 
+DISPATCH_SERVICES = {
+    'tractor_rotavator': 'rotavator',
+    'seed_drill': 'seed_drill',
+    'combine_harvester': 'combine',
+}
+
 BOOKING_STATES = [
     ('inquiry', 'Inquiry'),
     ('confirmed', 'Confirmed'),
@@ -65,10 +71,20 @@ class AgriBooking(models.Model):
         string='Status',
         required=True,
         default='inquiry',
+        copy=False,
         tracking=True,
         group_expand='_expand_states',
         index=True,
     )
+    dispatch_id = fields.Many2one(
+        'agri.schedule', string='Dispatch Job', readonly=True, copy=False, ondelete='restrict',
+    )
+    dispatch_state = fields.Selection(related='dispatch_id.state', string='Dispatch Status')
+    dispatch_start = fields.Datetime(
+        compute='_compute_dispatch_start', compute_sudo=True, string='Dispatch Slot',
+    )
+    _unique_dispatch = models.Constraint('UNIQUE(dispatch_id)', 'A job can only serve one booking.')
+
     farmer_id = fields.Many2one(
         'res.partner',
         string='Farmer',
@@ -222,13 +238,13 @@ class AgriBooking(models.Model):
         copy=False,
     )
     confirmation_sent = fields.Boolean(
-        string='Confirmation Sent',
+        string='Confirmation Logged',
         default=False,
         copy=False,
         tracking=True,
     )
     confirmation_sent_at = fields.Datetime(
-        string='Confirmation Sent At',
+        string='Confirmation Logged At',
         readonly=True,
         copy=False,
     )
@@ -341,7 +357,95 @@ class AgriBooking(models.Model):
                 if farmer.village_id:
                     vals['village_id'] = farmer.village_id.id
 
-        return super().create(vals_list)
+        bookings = super().create(vals_list)
+        if bookings.mapped('dispatch_id'):
+            raise UserError(_('Dispatch jobs are linked on confirmation.'))
+        for booking in bookings.filtered(lambda b: b.service_type in DISPATCH_SERVICES):
+            if booking.state == 'confirmed':
+                booking._queue_dispatch()
+            elif booking.state not in ('inquiry', 'cancelled'):
+                raise UserError(_('Confirm the booking before scheduling machinery.'))
+        return bookings
+
+    @api.depends('dispatch_id.state', 'dispatch_id.start_at')
+    def _compute_dispatch_start(self):
+        for booking in self:
+            job = booking.dispatch_id
+            booking.dispatch_start = job.start_at if job.state in ('planned', 'in_progress', 'done') else False
+
+    def _queue_dispatch(self):
+        self.ensure_one()
+        if self.dispatch_id or self.service_type not in DISPATCH_SERVICES:
+            return
+        if not self.company_id or self.company_id not in self.env.companies:
+            raise UserError(_('Select an active company before dispatching.'))
+        # Desk staff may queue a request without access to HR or equipment.
+        # Drop context defaults so only the booking can supply values to sudo.
+        job = self.env['agri.schedule'].sudo().with_context({}).create({
+            'name': self.name,
+            'external_booking_ref': self.name,
+            'company_id': self.company_id.id,
+            'farmer_id': self.farmer_id.id,
+            'village_id': self.village_id.id,
+            'field_name': self.field_id.name,
+            'acres': self.area_acres,
+            'service': DISPATCH_SERVICES[self.service_type],
+            'booking_at': self.booking_timestamp,
+            'group_booking': self.is_group_booking,
+            'state': 'queued',
+        })
+        super(AgriBooking, self).write({'dispatch_id': job.id})
+
+    def write(self, vals):
+        if 'dispatch_id' in vals:
+            raise UserError(_('Dispatch jobs are linked on confirmation.'))
+        snapshot = {'name', 'farmer_id', 'village_id', 'company_id', 'field_id', 'area_bigha',
+                    'area_acres', 'booking_timestamp', 'service_type', 'is_group_booking'}
+        if snapshot.intersection(vals) and self.filtered('dispatch_id'):
+            raise UserError(_('Cancel and reset the booking before changing dispatch details.'))
+        if 'service_type' in vals and any(
+            b.state in ('scheduled', 'in_progress', 'done') and b.service_type != vals['service_type']
+            for b in self
+        ):
+            raise UserError(_('The service cannot change after scheduling.'))
+        if 'state' in vals:
+            for booking in self:
+                if vals['state'] == booking.state:
+                    continue
+                if booking.dispatch_id:
+                    raise UserError(_('Use the dispatch job to change this booking status.'))
+                if (vals.get('service_type', booking.service_type) in DISPATCH_SERVICES
+                        and vals['state'] in ('scheduled', 'in_progress', 'done')
+                        and booking.state not in ('scheduled', 'in_progress')):
+                    raise UserError(_('Schedule machinery through the dispatch queue.'))
+        result = super().write(vals)
+        if vals.get('state') == 'confirmed' or 'service_type' in vals:
+            for booking in self.filtered(lambda b: b.state == 'confirmed'):
+                booking._queue_dispatch()
+        return result
+
+    def _sync_dispatch_state(self):
+        # Called only after the dispatch validations and any meter update succeed.
+        states = {'planned': 'scheduled', 'in_progress': 'in_progress',
+                  'done': 'done', 'cancelled': 'cancelled'}
+        for booking in self:
+            state = states.get(booking.dispatch_id.state, 'confirmed')
+            if state != booking.state:
+                super(AgriBooking, booking).write({'state': state})
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_dispatched(self):
+        if self.filtered('dispatch_id'):
+            raise UserError(_('Cancel the linked job instead of deleting this booking.'))
+
+    def action_open_dispatch(self):
+        self.ensure_one()
+        self.check_access('read')
+        if not self.dispatch_id:
+            raise UserError(_('Confirm the equipment booking first.'))
+        self.dispatch_id.check_access('read')
+        return {'type': 'ir.actions.act_window', 'res_model': 'agri.schedule',
+                'res_id': self.dispatch_id.id, 'view_mode': 'form', 'name': _('Dispatch Job')}
 
     @api.constrains('family_count', 'area_bigha', 'area_acres', 'agreed_rate')
     def _check_booking_values(self):
@@ -356,8 +460,8 @@ class AgriBooking(models.Model):
     # Workflow Actions
     def action_confirm(self):
         for booking in self:
-            if booking.state == 'cancelled':
-                raise UserError(_('Cancelled bookings must be reset to Inquiry before confirming.'))
+            if booking.state not in ('inquiry', 'confirmed'):
+                raise UserError(_('Only an inquiry or a confirmed booking can be queued.'))
             booking.state = 'confirmed'
 
     def action_schedule(self):
@@ -382,10 +486,19 @@ class AgriBooking(models.Model):
         for booking in self:
             if booking.state == 'done':
                 raise UserError(_('Completed bookings cannot be cancelled.'))
-            booking.state = 'cancelled'
+            if booking.dispatch_id:
+                booking.check_access('write')
+                # The desk can withdraw its request, never assign equipment.
+                booking.dispatch_id.sudo().with_context({}).action_cancel()
+            else:
+                booking.state = 'cancelled'
 
     def action_reset_inquiry(self):
-        self.write({'state': 'inquiry'})
+        if any(b.state != 'cancelled' for b in self):
+            raise UserError(_('Only cancelled bookings can be reset.'))
+        # Keep the cancelled job and its reference as history.
+        super().write({'state': 'inquiry', 'dispatch_id': False, 'confirmation_sent': False,
+                       'confirmation_sent_at': False, 'last_hindi_message': False})
 
     # Hindi Confirmation Notifications
     def _format_hindi_confirmation_message(self):
@@ -393,7 +506,7 @@ class AgriBooking(models.Model):
         tz = self.env.user.tz or 'Asia/Kolkata'
         localized_dt = fields.Datetime.context_timestamp(
             self.with_context(tz=tz),
-            self.preferred_datetime,
+            self.dispatch_start or self.preferred_datetime,
         )
         formatted_date = localized_dt.strftime('%d-%m-%Y %I:%M %p')
         machine_hindi = HINDI_MACHINE_LABELS.get(self.service_type, self.service_type)
@@ -439,7 +552,7 @@ class AgriBooking(models.Model):
             })
 
             body_html = Markup(
-                '<p><strong>Hindi Confirmation Sent to {farmer} ({phone})</strong></p>'
+                '<p><strong>Hindi Confirmation Logged for {farmer} ({phone})</strong></p>'
                 '<div style="white-space: pre-line; background-color: #f8f9fa; '
                 'border-left: 3px solid #28a745; padding: 8px 12px; border-radius: 4px;">'
                 '{msg}</div>'

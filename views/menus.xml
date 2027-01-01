@@ -1,0 +1,10 @@
+<odoo>
+    <menuitem id="menu_agri_root" name="Agri Machine Manager" sequence="30" groups="group_machine_manager"/>
+    <menuitem id="menu_queue" name="Fair Queue" parent="menu_agri_root" action="action_queue" sequence="10"/>
+    <menuitem id="menu_calendar" name="Dispatch Calendar" parent="menu_agri_root" action="action_calendar" sequence="20"/>
+    <menuitem id="menu_jobs" name="All Dispatch Jobs" parent="menu_agri_root" action="action_all_jobs" sequence="30"/>
+    <menuitem id="menu_equipment" name="Equipment" parent="menu_agri_root" action="action_equipment" sequence="40"/>
+    <menuitem id="menu_operators" name="Operators" parent="menu_agri_root" action="action_operators" sequence="50"/>
+    <menuitem id="menu_maintenance" name="Maintenance Requests" parent="menu_agri_root" action="action_agri_maintenance" sequence="60"/>
+    <menuitem id="menu_villages" name="Villages" parent="menu_agri_root" action="action_agri_village" sequence="70"/>
+</odoo>

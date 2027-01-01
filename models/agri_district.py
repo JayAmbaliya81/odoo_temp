@@ -18,7 +18,7 @@ class AgriDistrict(models.Model):
         help='Number of acres equivalent to 1 Bigha in this district.',
     )
     village_ids = fields.One2many('dharti.village', 'district_id', string='Villages')
-    village_count = fields.Integer(string='Villages', compute='_compute_village_count')
+    village_count = fields.Integer(string='Village Count', compute='_compute_village_count')
     active = fields.Boolean(default=True)
     notes = fields.Text(string='Conversion Notes')
 

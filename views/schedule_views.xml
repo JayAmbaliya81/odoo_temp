@@ -1,0 +1,149 @@
+<odoo>
+    <record id="view_schedule_list" model="ir.ui.view">
+        <field name="name">agri.schedule.list</field>
+        <field name="model">agri.schedule</field>
+        <field name="arch" type="xml">
+            <list default_order="booking_at asc,id asc" decoration-warning="state == 'rain'" decoration-danger="state == 'blocked'" decoration-success="state == 'done'">
+                <field name="booking_at"/>
+                <field name="preferred_datetime" optional="show"/>
+                <field name="name"/>
+                <field name="farmer_id"/>
+                <field name="village_id"/>
+                <field name="service"/>
+                <field name="state" widget="badge"/>
+                <field name="queue_tags"/>
+                <field name="machine_id"/>
+                <field name="implement_id" optional="show"/>
+                <field name="operator_id"/>
+                <field name="start_at"/>
+                <field name="end_at" optional="hide"/>
+                <field name="farmer_notice_pending" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_schedule_form" model="ir.ui.view">
+        <field name="name">agri.schedule.form</field>
+        <field name="model">agri.schedule</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_schedule" type="object" string="Schedule" class="oe_highlight" invisible="state not in ['queued','rain','blocked']"/>
+                    <button name="action_start" type="object" string="Start Job" class="oe_highlight" invisible="state != 'planned'"/>
+                    <button name="action_complete" type="object" string="Complete Job" class="oe_highlight" invisible="state != 'in_progress'"/>
+                    <button name="action_rain_delay" type="object" string="Rain Delay" invisible="state not in ['queued','planned','rain','blocked']"/>
+                    <button name="action_reschedule" type="object" string="Reschedule" invisible="state not in ['queued','planned','rain','blocked']"/>
+                    <button name="action_straw_followup" type="object" string="Create / Open Straw Reaper Booking" class="oe_highlight" invisible="state != 'done' or service != 'combine'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ['done','in_progress','cancelled']"/>
+                    <field name="state" widget="statusbar" statusbar_visible="queued,planned,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Booking">
+                            <field name="booking_id" invisible="not booking_id"/>
+                            <field name="preferred_datetime" invisible="not booking_id"/>
+                            <field name="farmer_id" readonly="booking_id or state == 'done'"/>
+                            <field name="village_id" readonly="booking_id or state == 'done'"/>
+                            <field name="field_name" readonly="booking_id"/>
+                            <field name="acres" readonly="booking_id"/>
+                            <field name="service" readonly="booking_id or state in ['done','in_progress']"/>
+                            <field name="booking_at"/>
+                            <field name="external_booking_ref" readonly="booking_id"/>
+                            <field name="company_id" readonly="booking_id or state in ['done','in_progress']"/>
+                        </group>
+                        <group string="Dispatch">
+                            <field name="machine_id" domain="[('company_id','=',company_id),('availability','=','available'),('category','in',['tractor','combine'])]" readonly="state in ['done','in_progress']"/>
+                            <field name="implement_id" domain="[('company_id','=',company_id),('availability','=','available'),('category','in',['seed_drill','rotavator','straw_reaper'])]" readonly="state in ['done','in_progress']"/>
+                            <field name="operator_id" domain="[('company_id','=',company_id),('agri_is_operator','=',True),('agri_availability','=','available')]" readonly="state in ['done','in_progress']"/>
+                            <field name="start_at" readonly="state in ['done','in_progress']"/>
+                            <field name="end_at" readonly="state in ['done','in_progress']"/>
+                            <field name="travel_buffer" readonly="state in ['done','in_progress']"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Fair queue">
+                            <field name="group_booking" readonly="booking_id"/>
+                            <field name="priority"/>
+                            <field name="priority_reason" required="priority" invisible="not priority"/>
+                            <field name="rain_delayed" readonly="1"/>
+                            <field name="block_reason" readonly="1"/>
+                            <field name="farmer_notice_pending"/>
+                        </group>
+                        <group string="Engine-hour readings">
+                            <field name="meter_start" readonly="state == 'done'"/>
+                            <field name="meter_end" readonly="state == 'done'"/>
+                            <field name="meter_recorded" readonly="state == 'done'"/>
+                            <field name="engine_hours_used"/>
+                            <field name="parent_harvest_id" readonly="1"/>
+                            <field name="followup_count"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_schedule_calendar" model="ir.ui.view">
+        <field name="name">agri.schedule.calendar</field>
+        <field name="model">agri.schedule</field>
+        <field name="arch" type="xml">
+            <calendar string="Machine Dispatch" date_start="start_at" date_stop="end_at" color="machine_id" mode="week" quick_create="0" create="0">
+                <field name="name"/>
+                <field name="farmer_id"/>
+                <field name="village_id"/>
+                <field name="machine_id" filters="1"/>
+                <field name="implement_id"/>
+                <field name="operator_id" filters="1"/>
+                <field name="state"/>
+                <field name="travel_buffer"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="view_schedule_search" model="ir.ui.view">
+        <field name="name">agri.schedule.search</field>
+        <field name="model">agri.schedule</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="external_booking_ref"/>
+                <field name="farmer_id"/>
+                <field name="village_id"/>
+                <field name="machine_id"/>
+                <field name="implement_id"/>
+                <field name="operator_id"/>
+                <field name="service"/>
+                <filter name="rain" string="Rain Delayed" domain="[('rain_delayed','=',True)]"/>
+                <filter name="priority" string="Priority" domain="[('priority','=',True)]"/>
+                <filter name="group_booking" string="Group Booking" domain="[('group_booking','=',True)]"/>
+                <filter name="blocked" string="Blocked" domain="[('state','=','blocked')]"/>
+                <filter name="notify" string="Farmer Contact Pending" domain="[('farmer_notice_pending','=',True)]"/>
+                <group>
+                    <filter name="by_machine" string="Machine" context="{'group_by':'machine_id'}"/>
+                    <filter name="by_operator" string="Operator" context="{'group_by':'operator_id'}"/>
+                    <filter name="by_village" string="Village" context="{'group_by':'village_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_queue" model="ir.actions.act_window">
+        <field name="name">Fair Queue (FIFO)</field>
+        <field name="res_model">agri.schedule</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state','in',['queued','planned','rain','blocked'])]</field>
+    </record>
+    <record id="action_calendar" model="ir.actions.act_window">
+        <field name="name">Dispatch Calendar</field>
+        <field name="res_model">agri.schedule</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="domain">[('state','in',['planned','in_progress','done'])]</field>
+    </record>
+    <record id="action_all_jobs" model="ir.actions.act_window">
+        <field name="name">All Dispatch Jobs</field>
+        <field name="res_model">agri.schedule</field>
+        <field name="view_mode">list,form,calendar</field>
+    </record>
+</odoo>
