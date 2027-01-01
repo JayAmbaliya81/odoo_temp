@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <menuitem id="menu_agri_root" name="Agri Machine Manager" sequence="30" groups="group_machine_manager"/>
     <menuitem id="menu_queue" name="Fair Queue" parent="menu_agri_root" action="action_queue" sequence="10"/>

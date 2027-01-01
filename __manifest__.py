@@ -4,6 +4,7 @@
     'category': 'Services/Agriculture',
     'summary': (
         'Farmer bookings, fleet management, machine dispatch, '
+        'rain queue, maintenance and customer follow-up'
         'rain queue, maintenance, field job logging, diesel tracking, and small tools rental'
     ),
     'description': """
