@@ -82,7 +82,7 @@
                         string="Payments"
                         domain="[('entry_type','=','payment')]"/>
 
-                <group expand="0" string="Group By">
+                <group>
                     <filter name="group_farmer"
                             string="Farmer"
                             context="{'group_by':'farmer_id'}"/>
