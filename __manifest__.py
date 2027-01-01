@@ -17,7 +17,11 @@
         'maintenance',
     ],
 
-    'data': [],
+    'data': [
+        'security/ir.access.csv',
+        'views/subsidy_views.xml',
+         'views/menu_views.xml',
+         ],
 
     'application': True,
     'installable': True,
