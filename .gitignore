@@ -1,4 +1,4 @@
 PRD.md
 phases.md
 __pycache__/
-*.pyc
+*.py[cod]

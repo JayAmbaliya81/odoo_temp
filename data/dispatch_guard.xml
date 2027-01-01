@@ -1,0 +1,5 @@
+<odoo noupdate="1">
+    <record id="dispatch_guard" model="agri.dispatch.guard">
+        <field name="revision">0</field>
+    </record>
+</odoo>

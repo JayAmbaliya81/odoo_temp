@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_agri_booking_root"
+              name="Dharti Booking Desk"
+              sequence="15"
+              web_icon="odoo_temp,static/description/icon.png"
+              groups="base.group_user"/>
+
+    <menuitem id="menu_agri_bookings_parent"
+              name="Bookings"
+              parent="menu_agri_booking_root"
+              sequence="10"/>
+
+    <menuitem id="menu_agri_booking_all"
+              name="All Bookings"
+              parent="menu_agri_bookings_parent"
+              action="action_agri_booking"
+              sequence="10"/>
+
+    <menuitem id="menu_agri_booking_async"
+              name="Missed Calls &amp; Voice Notes"
+              parent="menu_agri_bookings_parent"
+              action="action_agri_booking_async"
+              sequence="20"/>
+
+    <menuitem id="menu_agri_booking_groups"
+              name="Group Bookings"
+              parent="menu_agri_bookings_parent"
+              action="action_agri_booking_groups"
+              sequence="30"/>
+
+    <menuitem id="menu_agri_farmers_parent"
+              name="Farmers &amp; Fields"
+              parent="menu_agri_booking_root"
+              sequence="20"/>
+
+    <menuitem id="menu_agri_farmers"
+              name="Farmers Directory"
+              parent="menu_agri_farmers_parent"
+              action="action_agri_farmers"
+              sequence="10"/>
+
+    <menuitem id="menu_agri_fields"
+              name="Saved Fields"
+              parent="menu_agri_farmers_parent"
+              action="action_agri_field"
+              sequence="20"/>
+
+    <menuitem id="menu_agri_config_parent"
+              name="Configuration"
+              parent="menu_agri_booking_root"
+              groups="odoo_temp.group_agri_booking_manager,base.group_system"
+              sequence="90"/>
+
+    <menuitem id="menu_agri_villages"
+              name="Villages (Indore Region)"
+              parent="menu_agri_config_parent"
+              action="action_agri_village"
+              sequence="10"/>
+
+    <menuitem id="menu_agri_districts"
+              name="Districts &amp; Bigha Factors"
+              parent="menu_agri_config_parent"
+              action="action_agri_district"
+              sequence="20"/>
+
+    <menuitem id="menu_agri_group_rates"
+              name="Agreed Group Rates"
+              parent="menu_agri_config_parent"
+              action="action_agri_group_rate"
+              sequence="30"/>
+</odoo>

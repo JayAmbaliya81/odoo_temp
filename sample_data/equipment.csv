@@ -1,0 +1,19 @@
+External ID,Name,Code,Category,Service interval,Engine hours,Last service hours
+agri_demo_tr_01,Tractor 01,TR-01,Tractor,250,0,0
+agri_demo_tr_02,Tractor 02,TR-02,Tractor,250,0,0
+agri_demo_tr_03,Tractor 03,TR-03,Tractor,250,0,0
+agri_demo_tr_04,Tractor 04,TR-04,Tractor,250,0,0
+agri_demo_tr_05,Tractor 05,TR-05,Tractor,250,0,0
+agri_demo_tr_06,Tractor 06,TR-06,Tractor,250,0,0
+agri_demo_tr_07,Tractor 07,TR-07,Tractor,250,0,0
+agri_demo_tr_08,Tractor 08,TR-08,Tractor,250,0,0
+agri_demo_sd_01,Seed Drill 01,SD-01,Seed Drill,0,0,0
+agri_demo_sd_02,Seed Drill 02,SD-02,Seed Drill,0,0,0
+agri_demo_sd_03,Seed Drill 03,SD-03,Seed Drill,0,0,0
+agri_demo_sd_04,Seed Drill 04,SD-04,Seed Drill,0,0,0
+agri_demo_sd_05,Seed Drill 05,SD-05,Seed Drill,0,0,0
+agri_demo_ch_01,Combine Harvester 01,CH-01,Combine Harvester,250,0,0
+agri_demo_ch_02,Combine Harvester 02,CH-02,Combine Harvester,250,0,0
+agri_demo_sr_01,Straw Reaper 01,SR-01,Straw Reaper,0,0,0
+agri_demo_sr_02,Straw Reaper 02,SR-02,Straw Reaper,0,0,0
+agri_demo_rv_01,Rotavator 01,RV-01,Rotavator,0,0,0

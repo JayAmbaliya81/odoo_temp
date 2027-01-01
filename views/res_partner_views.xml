@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_partner_view_form_inherit_agri" model="ir.ui.view">
+        <field name="name">res.partner.view.form.inherit.agri</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_agri_fields"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-map-o"
+                    invisible="not is_farmer and agri_field_count == 0">
+                    <field name="agri_field_count" widget="statinfo" string="Saved Fields"/>
+                </button>
+                <button name="action_view_agri_bookings"
+                    type="object"
+                    class="oe_stat_button"
+                    icon="fa-calendar-check-o"
+                    invisible="not is_farmer and agri_booking_count == 0">
+                    <field name="agri_booking_count" widget="statinfo" string="Bookings"/>
+                </button>
+            </xpath>
+
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="is_farmer"/>
+                <field name="is_sarpanch" invisible="not is_farmer"/>
+                <field name="village_id" options="{'no_quick_create': True}" invisible="not is_farmer" required="is_farmer"/>
+                <field name="district_id" invisible="not is_farmer"/>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Farmer Profile &amp; Fields" name="farmer_profile" invisible="not is_farmer">
+                    <group>
+                        <group string="Village &amp; Land Summary">
+                            <field name="village_id" options="{'no_quick_create': True}" required="is_farmer"/>
+                            <field name="district_id"/>
+                            <field name="is_sarpanch"/>
+                            <field name="total_land_bigha"/>
+                            <field name="total_land_acres"/>
+                        </group>
+                        <group string="Notes">
+                            <field name="farmer_notes" nolabel="1" placeholder="Farmer preferences, alternate contact, directions..."/>
+                        </group>
+                    </group>
+                    <field name="agri_field_ids" context="{'default_farmer_id': id, 'default_village_id': village_id}">
+                        <list editable="bottom">
+                            <field name="name"/>
+                            <field name="village_id" options="{'no_quick_create': True}"/>
+                            <field name="area_bigha"/>
+                            <field name="area_acres"/>
+                            <field name="usual_crop"/>
+                            <field name="soil_type" optional="show"/>
+                            <field name="landmark" optional="hide"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_partner_view_tree_inherit_agri" model="ir.ui.view">
+        <field name="name">res.partner.view.list.inherit.agri</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='city']" position="after">
+                <field name="is_farmer" optional="show"/>
+                <field name="village_id" optional="show"/>
+                <field name="district_id" optional="hide"/>
+                <field name="total_land_acres" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_partner_view_search_inherit_agri" model="ir.ui.view">
+        <field name="name">res.partner.view.search.inherit.agri</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='email']" position="after">
+                <field name="village_id"/>
+                <field name="district_id"/>
+            </xpath>
+            <xpath expr="//filter[@name='filter_vat_set']" position="after">
+                <separator/>
+                <filter string="Farmers" name="filter_farmers" domain="[('is_farmer', '=', True)]"/>
+                <filter string="Sarpanch / Group Leaders" name="filter_sarpanch" domain="[('is_sarpanch', '=', True)]"/>
+            </xpath>
+            <xpath expr="//filter[@name='group_country']" position="after">
+                <filter string="Village" name="group_village" context="{'group_by': 'village_id'}"/>
+                <filter string="District" name="group_district" context="{'group_by': 'district_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_agri_farmers" model="ir.actions.act_window">
+        <field name="name">Farmers Directory</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="base.view_res_partner_filter"/>
+        <field name="domain">[('is_farmer', '=', True)]</field>
+        <field name="context">{'default_is_farmer': True, 'search_default_filter_farmers': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register your first farmer and assign their village
+            </p>
+            <p>
+                Keep farmer phone numbers, villages, and saved field measurements in one place.
+            </p>
+        </field>
+    </record>
+</odoo>

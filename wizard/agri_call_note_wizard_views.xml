@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="agri_call_note_wizard_view_form" model="ir.ui.view">
+        <field name="name">agri.call.note.wizard.form</field>
+        <field name="model">agri.call.note.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Log Follow-up Call Note">
+                <group>
+                    <field name="booking_id" readonly="1"/>
+                    <field name="call_outcome"/>
+                    <field name="note" placeholder="Record farmer callback summary, landmark directions, or preferred slot changes..."/>
+                </group>
+                <footer>
+                    <button name="action_log_note" string="Log to Chatter" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
