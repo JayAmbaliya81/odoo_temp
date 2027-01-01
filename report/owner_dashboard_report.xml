@@ -92,13 +92,13 @@
                             <tbody>
                                 <t t-foreach="o._get_machine_summary_rows()" t-as="row">
                                     <tr>
-                                        <td><span t-esc="row['machine']"/></td>
-                                        <td class="text-end"><span t-esc="'%.2f' % row['income']"/></td>
-                                        <td class="text-end"><span t-esc="'%.2f' % row['diesel_cost']"/></td>
-                                        <td class="text-end"><span t-esc="'%.2f' % row['maintenance_cost']"/></td>
-                                        <td class="text-end"><span t-esc="'%.2f' % row['net_profit']"/></td>
-                                        <td class="text-end"><span t-esc="'%.2f' % row['billable_hours']"/></td>
-                                        <td class="text-end"><span t-esc="'%.2f' % row['idle_hours']"/></td>
+                                        <td><span t-out="row['machine']"/></td>
+                                        <td class="text-end"><span t-out="'%.2f' % row['income']"/></td>
+                                        <td class="text-end"><span t-out="'%.2f' % row['diesel_cost']"/></td>
+                                        <td class="text-end"><span t-out="'%.2f' % row['maintenance_cost']"/></td>
+                                        <td class="text-end"><span t-out="'%.2f' % row['net_profit']"/></td>
+                                        <td class="text-end"><span t-out="'%.2f' % row['billable_hours']"/></td>
+                                        <td class="text-end"><span t-out="'%.2f' % row['idle_hours']"/></td>
                                     </tr>
                                 </t>
                             </tbody>

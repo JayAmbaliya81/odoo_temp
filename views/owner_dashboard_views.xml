@@ -27,6 +27,7 @@
 
                     <group>
                         <field name="period" widget="radio" options="{'horizontal': true}"/>
+                        <field name="currency_id" invisible="1"/>
                     </group>
 
                     <group string="Financial Overview" col="3">

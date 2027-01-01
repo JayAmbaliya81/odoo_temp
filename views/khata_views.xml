@@ -8,6 +8,7 @@
         <field name="arch" type="xml">
             <list string="Farmer Khata">
                 <field name="name"/>
+                <field name="currency_id" column_invisible="1"/>
                 <field name="farmer_id"/>
                 <field name="village_id" optional="show"/>
                 <field name="entry_date"/>

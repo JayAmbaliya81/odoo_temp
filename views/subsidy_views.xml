@@ -8,6 +8,7 @@
         <field name="arch" type="xml">
             <list string="Subsidy Claims">
                 <field name="name"/>
+                <field name="currency_id" column_invisible="1"/>
                 <field name="machine_name"/>
                 <field name="scheme_name" optional="hide"/>
                 <field name="government_reference" optional="show"/>

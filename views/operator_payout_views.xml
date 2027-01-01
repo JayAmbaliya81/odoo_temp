@@ -8,6 +8,7 @@
         <field name="arch" type="xml">
             <list string="Operator Payouts">
                 <field name="name"/>
+                <field name="currency_id" column_invisible="1"/>
                 <field name="job_log_id"/>
                 <field name="operator_id"/>
                 <field name="work_date"/>
