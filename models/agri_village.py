@@ -2,7 +2,7 @@ from odoo import _, api, fields, models
 
 
 class AgriVillage(models.Model):
-    _name = 'agri.village'
+    _name = 'dharti.village'
     _description = 'Village Master'
     _order = 'district_id, name'
     _rec_names_search = ('name', 'tehsil', 'pin_code')

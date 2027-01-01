@@ -24,7 +24,7 @@ RATE_UNIT_SELECTION = [
 
 
 class AgriGroupRate(models.Model):
-    _name = 'agri.group.rate'
+    _name = 'dharti.group.rate'
     _description = 'Agreed Group Rental Rate'
     _order = 'name'
 
@@ -52,7 +52,7 @@ class AgriGroupRate(models.Model):
         digits=(10, 2),
     )
     min_families = fields.Integer(string='Minimum Families', default=5)
-    village_id = fields.Many2one('agri.village', string='Applicable Village')
+    village_id = fields.Many2one('dharti.village', string='Applicable Village')
     organizer_id = fields.Many2one(
         'res.partner',
         string='Sarpanch / Organizer',

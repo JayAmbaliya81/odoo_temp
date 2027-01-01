@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="agri_field_view_list" model="ir.ui.view">
-        <field name="name">agri.field.list</field>
-        <field name="model">agri.field</field>
+        <field name="name">dharti.field.list</field>
+        <field name="model">dharti.field</field>
         <field name="arch" type="xml">
             <list string="Saved Fields">
                 <field name="name"/>
@@ -18,8 +18,8 @@
     </record>
 
     <record id="agri_field_view_form" model="ir.ui.view">
-        <field name="name">agri.field.form</field>
-        <field name="model">agri.field</field>
+        <field name="name">dharti.field.form</field>
+        <field name="model">dharti.field</field>
         <field name="arch" type="xml">
             <form string="Saved Field Profile">
                 <sheet>
@@ -53,8 +53,8 @@
     </record>
 
     <record id="agri_field_view_search" model="ir.ui.view">
-        <field name="name">agri.field.search</field>
-        <field name="model">agri.field</field>
+        <field name="name">dharti.field.search</field>
+        <field name="model">dharti.field</field>
         <field name="arch" type="xml">
             <search string="Search Saved Fields">
                 <field name="name"/>
@@ -76,7 +76,7 @@
 
     <record id="action_agri_field" model="ir.actions.act_window">
         <field name="name">Saved Fields</field>
-        <field name="res_model">agri.field</field>
+        <field name="res_model">dharti.field</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">

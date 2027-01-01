@@ -17,7 +17,7 @@ class AgriCallNoteWizard(models.TransientModel):
     _description = 'Log Follow-up Call Note'
 
     booking_id = fields.Many2one(
-        'agri.booking',
+        'dharti.booking',
         string='Booking',
         required=True,
         ondelete='cascade',

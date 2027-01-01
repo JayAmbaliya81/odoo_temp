@@ -10,12 +10,12 @@ class TestAgriBooking(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.district_indore = cls.env.ref('agri_booking.district_indore')
-        cls.district_ujjain = cls.env.ref('agri_booking.district_ujjain')
-        cls.village_kampel = cls.env.ref('agri_booking.village_07_kampel')
-        cls.village_sanwer = cls.env.ref('agri_booking.village_04_sanwer')
+        cls.district_indore = cls.env.ref('odoo_temp.district_indore')
+        cls.district_ujjain = cls.env.ref('odoo_temp.district_ujjain')
+        cls.village_kampel = cls.env.ref('odoo_temp.village_07_kampel')
+        cls.village_sanwer = cls.env.ref('odoo_temp.village_04_sanwer')
 
-        cls.village_ujjain_sample = cls.env['agri.village'].create({
+        cls.village_ujjain_sample = cls.env['dharti.village'].create({
             'name': 'Badnagar',
             'district_id': cls.district_ujjain.id,
             'tehsil': 'Badnagar',
@@ -36,7 +36,7 @@ class TestAgriBooking(TransactionCase):
             'village_id': cls.village_kampel.id,
         })
 
-        cls.field_ram_east = cls.env['agri.field'].create({
+        cls.field_ram_east = cls.env['dharti.field'].create({
             'name': 'Nadi Wala Khet',
             'farmer_id': cls.farmer_ram.id,
             'area_bigha': 12.0,
@@ -44,10 +44,10 @@ class TestAgriBooking(TransactionCase):
             'soil_type': 'black',
         })
 
-        cls.group_rate_seed_drill = cls.env.ref('agri_booking.group_rate_seed_drill_cluster')
+        cls.group_rate_seed_drill = cls.env.ref('odoo_temp.group_rate_seed_drill_cluster')
 
     def test_01_indore_40_villages_seeded(self):
-        indore_villages = self.env['agri.village'].search([
+        indore_villages = self.env['dharti.village'].search([
             ('district_id', '=', self.district_indore.id),
         ])
         self.assertGreaterEqual(len(indore_villages), 40)
@@ -59,7 +59,7 @@ class TestAgriBooking(TransactionCase):
         self.assertAlmostEqual(self.field_ram_east.area_acres, 7.50, places=2)
 
         # Ujjain: 12 bigha * 0.500 = 6.00 acres
-        ujjain_field = self.env['agri.field'].create({
+        ujjain_field = self.env['dharti.field'].create({
             'name': 'Highway Khet',
             'farmer_id': self.farmer_ram.id,
             'village_id': self.village_ujjain_sample.id,
@@ -69,7 +69,7 @@ class TestAgriBooking(TransactionCase):
         self.assertAlmostEqual(ujjain_field.area_acres, 6.00, places=2)
 
         with self.assertRaises(ValidationError):
-            self.env['agri.field'].create({
+            self.env['dharti.field'].create({
                 'name': 'Invalid Zero Field',
                 'farmer_id': self.farmer_ram.id,
                 'village_id': self.village_kampel.id,
@@ -79,7 +79,7 @@ class TestAgriBooking(TransactionCase):
 
     def test_03_returning_farmer_saved_field_autofill(self):
         # Using Form simulates picking saved field from dropdown without re-entering measurements
-        booking_form = Form(self.env['agri.booking'])
+        booking_form = Form(self.env['dharti.booking'])
         booking_form.farmer_id = self.farmer_ram
         booking_form.field_id = self.field_ram_east
         booking_form.request_source = 'whatsapp_voice'
@@ -96,7 +96,7 @@ class TestAgriBooking(TransactionCase):
         self.assertEqual(booking.agreed_rate, 1000.0)
 
     def test_04_booking_workflow_statuses(self):
-        booking = self.env['agri.booking'].create({
+        booking = self.env['dharti.booking'].create({
             'farmer_id': self.farmer_ram.id,
             'field_id': self.field_ram_east.id,
             'request_source': 'missed_call',
@@ -117,7 +117,7 @@ class TestAgriBooking(TransactionCase):
             booking.action_cancel()
 
         # Cancel & reset flow
-        booking_cancel = self.env['agri.booking'].create({
+        booking_cancel = self.env['dharti.booking'].create({
             'farmer_id': self.farmer_ram.id,
             'village_id': self.village_sanwer.id,
             'request_source': 'phone_call',
@@ -132,7 +132,7 @@ class TestAgriBooking(TransactionCase):
         self.assertEqual(booking_cancel.state, 'inquiry')
 
     def test_05_group_booking_and_agreed_rate(self):
-        booking = self.env['agri.booking'].create({
+        booking = self.env['dharti.booking'].create({
             'farmer_id': self.sarpanch_mohan.id,
             'village_id': self.village_kampel.id,
             'request_source': 'phone_call',
@@ -152,7 +152,7 @@ class TestAgriBooking(TransactionCase):
         self.assertAlmostEqual(booking.area_acres, 50.0, places=2)
 
     def test_06_hindi_confirmation_and_call_note_chatter(self):
-        booking = self.env['agri.booking'].create({
+        booking = self.env['dharti.booking'].create({
             'farmer_id': self.farmer_ram.id,
             'field_id': self.field_ram_east.id,
             'request_source': 'whatsapp_voice',

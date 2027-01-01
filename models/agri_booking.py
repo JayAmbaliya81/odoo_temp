@@ -47,7 +47,7 @@ HINDI_STATUS_LABELS = {
 
 
 class AgriBooking(models.Model):
-    _name = 'agri.booking'
+    _name = 'dharti.booking'
     _description = 'Agricultural Equipment Booking'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'preferred_datetime asc, id desc'
@@ -83,14 +83,14 @@ class AgriBooking(models.Model):
         readonly=True,
     )
     field_id = fields.Many2one(
-        'agri.field',
+        'dharti.field',
         string='Saved Field',
         domain="[('farmer_id', '=', farmer_id)]",
         tracking=True,
         help='Pick a saved field profile to auto-fill village, area, and crop.',
     )
     village_id = fields.Many2one(
-        'agri.village',
+        'dharti.village',
         string='Village',
         required=True,
         tracking=True,
@@ -190,7 +190,7 @@ class AgriBooking(models.Model):
         tracking=True,
     )
     group_rate_id = fields.Many2one(
-        'agri.group.rate',
+        'dharti.group.rate',
         string='Agreed Group Rate Plan',
         domain="[('service_type', '=', service_type)]",
         tracking=True,
@@ -328,10 +328,10 @@ class AgriBooking(models.Model):
     def create(self, vals_list):
         for vals in vals_list:
             if vals.get('name', _('New')) == _('New'):
-                vals['name'] = self.env['ir.sequence'].next_by_code('agri.booking') or _('New')
+                vals['name'] = self.env['ir.sequence'].next_by_code('dharti.booking') or _('New')
 
             if vals.get('field_id'):
-                field = self.env['agri.field'].browse(vals['field_id'])
+                field = self.env['dharti.field'].browse(vals['field_id'])
                 vals.setdefault('village_id', field.village_id.id)
                 vals.setdefault('area_bigha', field.area_bigha)
                 vals.setdefault('area_acres', field.area_acres)

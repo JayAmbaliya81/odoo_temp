@@ -13,7 +13,7 @@ CROP_SELECTION = [
 
 
 class AgriField(models.Model):
-    _name = 'agri.field'
+    _name = 'dharti.field'
     _description = 'Saved Field Profile'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'farmer_id, name'
@@ -29,7 +29,7 @@ class AgriField(models.Model):
         index=True,
     )
     village_id = fields.Many2one(
-        'agri.village',
+        'dharti.village',
         string='Village / Location',
         required=True,
         ondelete='restrict',

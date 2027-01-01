@@ -11,7 +11,7 @@ class ResPartner(models.Model):
         help='Check if this contact is a farmer customer of Dharti Agri Rentals.',
     )
     village_id = fields.Many2one(
-        'agri.village',
+        'dharti.village',
         string='Village',
         tracking=True,
         index=True,
@@ -31,7 +31,7 @@ class ResPartner(models.Model):
     )
     farmer_notes = fields.Text(string='Farmer Notes')
     agri_field_ids = fields.One2many(
-        'agri.field',
+        'dharti.field',
         'farmer_id',
         string='Saved Fields',
     )
@@ -40,7 +40,7 @@ class ResPartner(models.Model):
         compute='_compute_agri_counts',
     )
     agri_booking_ids = fields.One2many(
-        'agri.booking',
+        'dharti.booking',
         'farmer_id',
         string='Equipment Bookings',
     )
@@ -60,14 +60,14 @@ class ResPartner(models.Model):
     )
 
     def _compute_agri_counts(self):
-        field_grouped = self.env['agri.field']._read_group(
+        field_grouped = self.env['dharti.field']._read_group(
             [('farmer_id', 'in', self.ids)],
             ['farmer_id'],
             aggregates=['__count'],
         )
         field_counts = {partner.id: count for partner, count in field_grouped}
 
-        booking_grouped = self.env['agri.booking']._read_group(
+        booking_grouped = self.env['dharti.booking']._read_group(
             [('farmer_id', 'in', self.ids)],
             ['farmer_id'],
             aggregates=['__count'],
@@ -94,7 +94,7 @@ class ResPartner(models.Model):
         return {
             'name': _('Saved Fields - %s', self.name),
             'type': 'ir.actions.act_window',
-            'res_model': 'agri.field',
+            'res_model': 'dharti.field',
             'view_mode': 'list,form',
             'domain': [('farmer_id', '=', self.id)],
             'context': {
@@ -108,7 +108,7 @@ class ResPartner(models.Model):
         return {
             'name': _('Bookings - %s', self.name),
             'type': 'ir.actions.act_window',
-            'res_model': 'agri.booking',
+            'res_model': 'dharti.booking',
             'view_mode': 'list,kanban,form',
             'domain': [('farmer_id', '=', self.id)],
             'context': {

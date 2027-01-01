@@ -2,7 +2,7 @@
 <odoo noupdate="1">
     <record id="seq_agri_booking" model="ir.sequence">
         <field name="name">Agri Equipment Booking</field>
-        <field name="code">agri.booking</field>
+        <field name="code">dharti.booking</field>
         <field name="prefix">DH-%(year)s-</field>
         <field name="padding">4</field>
         <field name="company_id" eval="False"/>

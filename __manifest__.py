@@ -7,8 +7,8 @@
 Dharti Agri Rentals - Part 1: Booking Desk
 ==========================================
 * Farmer & Village Directory: Extend res.partner with farmer flag, village, and configurable district bigha-to-acre conversion (40 villages around Indore).
-* Saved Field Profiles (agri.field): Store field name, village, area in bigha, auto-calculated area in acres, and usual crop for instant reuse on repeat bookings.
-* Booking Intake (agri.booking): List, Form, Search, and Kanban views with Inquiry -> Confirmed -> Scheduled -> In Progress -> Done -> Cancelled workflow, request source, service requested, crop, preferred date/time, and group booking with agreed group rates.
+* Saved Field Profiles (dharti.field): Store field name, village, area in bigha, auto-calculated area in acres, and usual crop for instant reuse on repeat bookings.
+* Booking Intake (dharti.booking): List, Form, Search, and Kanban views with Inquiry -> Confirmed -> Scheduled -> In Progress -> Done -> Cancelled workflow, request source, service requested, crop, preferred date/time, and group booking with agreed group rates.
 * Hindi Confirmation Notifications: One-click pre-formatted Hindi confirmation message logged in Odoo Chatter along with follow-up call notes.
     """,
     'author': 'Dharti Agri Rentals Team',

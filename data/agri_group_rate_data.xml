@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo noupdate="1">
-    <record id="group_rate_rotavator_cluster" model="agri.group.rate">
+    <record id="group_rate_rotavator_cluster" model="dharti.group.rate">
         <field name="name">Sarpanch Cluster Rate - Tractor + Rotavator</field>
         <field name="service_type">tractor_rotavator</field>
         <field name="agreed_rate">900.0</field>
@@ -8,7 +8,7 @@
         <field name="notes">Agreed cluster discount (₹900/hr vs ₹1,000/hr standard) for village group bookings of 10+ families.</field>
     </record>
 
-    <record id="group_rate_seed_drill_cluster" model="agri.group.rate">
+    <record id="group_rate_seed_drill_cluster" model="dharti.group.rate">
         <field name="name">Sarpanch Cluster Rate - Seed Drill</field>
         <field name="service_type">seed_drill</field>
         <field name="agreed_rate">800.0</field>
@@ -16,7 +16,7 @@
         <field name="notes">Agreed monsoon sowing group rate (₹800/acre vs ₹900/acre standard) for 10+ families.</field>
     </record>
 
-    <record id="group_rate_harvester_cluster" model="agri.group.rate">
+    <record id="group_rate_harvester_cluster" model="dharti.group.rate">
         <field name="name">Sarpanch Cluster Rate - Combine Harvester</field>
         <field name="service_type">combine_harvester</field>
         <field name="agreed_rate">1800.0</field>

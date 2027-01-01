@@ -17,7 +17,7 @@ class AgriDistrict(models.Model):
         default=0.625,
         help='Number of acres equivalent to 1 Bigha in this district.',
     )
-    village_ids = fields.One2many('agri.village', 'district_id', string='Villages')
+    village_ids = fields.One2many('dharti.village', 'district_id', string='Villages')
     village_count = fields.Integer(string='Villages', compute='_compute_village_count')
     active = fields.Boolean(default=True)
     notes = fields.Text(string='Conversion Notes')
@@ -34,7 +34,7 @@ class AgriDistrict(models.Model):
                 raise ValidationError(_('Bigha-to-Acre conversion factor must be greater than zero.'))
 
     def _compute_village_count(self):
-        grouped = self.env['agri.village']._read_group(
+        grouped = self.env['dharti.village']._read_group(
             [('district_id', 'in', self.ids)],
             ['district_id'],
             aggregates=['__count'],
@@ -48,7 +48,7 @@ class AgriDistrict(models.Model):
         return {
             'name': _('Villages in %s', self.name),
             'type': 'ir.actions.act_window',
-            'res_model': 'agri.village',
+            'res_model': 'dharti.village',
             'view_mode': 'list,form',
             'domain': [('district_id', '=', self.id)],
             'context': {'default_district_id': self.id},
