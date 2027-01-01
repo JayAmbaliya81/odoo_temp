@@ -1,5 +1,5 @@
 from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError
+from odoo.exceptions import ValidationError, UserError
 
 
 class AgriOperatorPayout(models.Model):
@@ -15,7 +15,6 @@ class AgriOperatorPayout(models.Model):
         readonly=True
     )
 
-    # Connection with Person 3 Job Log
     job_log_id = fields.Many2one(
         'agri.job.log',
         string='Completed Job',
@@ -24,7 +23,6 @@ class AgriOperatorPayout(models.Model):
         domain="[('state', '=', 'completed')]"
     )
 
-    # Automatically fetch operator from Job Log
     operator_id = fields.Many2one(
         'hr.employee',
         string='Operator',
@@ -33,7 +31,6 @@ class AgriOperatorPayout(models.Model):
         readonly=True
     )
 
-    # Automatically fetch work date
     work_date = fields.Date(
         string='Work Date',
         related='job_log_id.work_date',
@@ -41,7 +38,6 @@ class AgriOperatorPayout(models.Model):
         readonly=True
     )
 
-    # Automatically fetch verified billable hours
     billable_hours = fields.Float(
         string='Verified Billable Hours',
         related='job_log_id.billable_hours',
@@ -117,13 +113,26 @@ class AgriOperatorPayout(models.Model):
         for rec in self:
             if rec.payment_status == 'paid' and not rec.payment_date:
                 raise ValidationError(
-                    _('Please enter payment date before marking payout as paid.')
+                    _('Payment date is required before marking payout as paid.')
                 )
 
-    _sql_constraints = [
-        (
-            'unique_job_payout',
-            'UNIQUE(job_log_id)',
-            'A payout already exists for this job.'
-        )
-    ]
+    def action_approve(self):
+        for rec in self:
+            if rec.payment_status != 'draft':
+                raise UserError(
+                    _('Only draft payouts can be approved.')
+                )
+
+            rec.payment_status = 'approved'
+
+    def action_mark_paid(self):
+        for rec in self:
+            if rec.payment_status != 'approved':
+                raise UserError(
+                    _('Only approved payouts can be marked as paid.')
+                )
+
+            if not rec.payment_date:
+                rec.payment_date = fields.Date.context_today(rec)
+
+            rec.payment_status = 'paid'

@@ -30,7 +30,7 @@ class AgriKhataEntry(models.Model):
     entry_type = fields.Selection(
         [
             ('charge', 'Charge / Amount Due'),
-            ('payment', 'Payment Received'),
+            ('payment', 'Payment Received')
         ],
         string='Transaction Type',
         required=True,
@@ -47,7 +47,7 @@ class AgriKhataEntry(models.Model):
         [
             ('cash', 'Cash'),
             ('upi', 'UPI'),
-            ('credit', 'Credit'),
+            ('credit', 'Credit')
         ],
         string='Payment Mode',
         required=True,
@@ -61,21 +61,18 @@ class AgriKhataEntry(models.Model):
         default=lambda self: self.env.company.currency_id
     )
 
-    # Optional connection with Person 3 Job Log
     job_log_id = fields.Many2one(
         'agri.job.log',
         string='Related Job',
         ondelete='set null'
     )
 
-    # Optional connection with Person 3 Tool Rental
     tool_rental_id = fields.Many2one(
         'agri.tool.rental',
         string='Related Tool Rental',
         ondelete='set null'
     )
 
-    # Optional connection with Odoo Accounting Invoice
     invoice_id = fields.Many2one(
         'account.move',
         string='Related Customer Invoice',
@@ -101,7 +98,82 @@ class AgriKhataEntry(models.Model):
     @api.constrains('entry_type', 'payment_mode')
     def _check_payment_mode(self):
         for rec in self:
-            if rec.entry_type == 'payment' and rec.payment_mode == 'credit':
+            if (
+                rec.entry_type == 'payment'
+                and rec.payment_mode == 'credit'
+            ):
                 raise ValidationError(
-                    _('A received payment must use Cash or UPI, not Credit.')
+                    _('Received payments must use Cash or UPI, not Credit.')
                 )
+
+    @api.constrains('invoice_id', 'farmer_id')
+    def _check_invoice_farmer(self):
+        for rec in self:
+            if (
+                rec.invoice_id
+                and rec.invoice_id.partner_id != rec.farmer_id
+            ):
+                raise ValidationError(
+                    _('Invoice customer must match the selected farmer.')
+                )
+
+
+class ResPartner(models.Model):
+    _inherit = 'res.partner'
+
+    agri_khata_entry_ids = fields.One2many(
+        'agri.khata.entry',
+        'farmer_id',
+        string='Agriculture Khata Entries'
+    )
+
+    agri_currency_id = fields.Many2one(
+        'res.currency',
+        compute='_compute_agri_balances'
+    )
+
+    agri_total_charges = fields.Monetary(
+        string='Agriculture Total Charges',
+        compute='_compute_agri_balances',
+        currency_field='agri_currency_id'
+    )
+
+    agri_total_payments = fields.Monetary(
+        string='Agriculture Total Payments',
+        compute='_compute_agri_balances',
+        currency_field='agri_currency_id'
+    )
+
+    agri_outstanding_balance = fields.Monetary(
+        string='Agriculture Outstanding Balance',
+        compute='_compute_agri_balances',
+        currency_field='agri_currency_id'
+    )
+
+    @api.depends(
+        'agri_khata_entry_ids.amount',
+        'agri_khata_entry_ids.entry_type'
+    )
+    def _compute_agri_balances(self):
+        for partner in self:
+            entries = partner.agri_khata_entry_ids
+
+            charges = sum(
+                entries.filtered(
+                    lambda entry: entry.entry_type == 'charge'
+                ).mapped('amount')
+            )
+
+            payments = sum(
+                entries.filtered(
+                    lambda entry: entry.entry_type == 'payment'
+                ).mapped('amount')
+            )
+
+            partner.agri_total_charges = charges
+            partner.agri_total_payments = payments
+            partner.agri_outstanding_balance = charges - payments
+            partner.agri_currency_id = (
+                partner.company_id.currency_id
+                or self.env.company.currency_id
+            )

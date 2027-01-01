@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+
+    <record id="pricing_tractor_rotavator" model="agri.machine.pricing">
+        <field name="name">Tractor + Rotavator</field>
+        <field name="machine_type">tractor_rotavator</field>
+        <field name="billing_unit">hour</field>
+        <field name="rate">1000</field>
+    </record>
+
+    <record id="pricing_seed_drill" model="agri.machine.pricing">
+        <field name="name">Seed Drill</field>
+        <field name="machine_type">seed_drill</field>
+        <field name="billing_unit">acre</field>
+        <field name="rate">900</field>
+    </record>
+
+    <record id="pricing_combine_harvester" model="agri.machine.pricing">
+        <field name="name">Combine Harvester</field>
+        <field name="machine_type">combine_harvester</field>
+        <field name="billing_unit">acre</field>
+        <field name="rate">2000</field>
+    </record>
+
+</odoo>

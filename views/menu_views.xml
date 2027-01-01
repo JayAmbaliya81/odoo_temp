@@ -27,6 +27,15 @@
     name="Agriculture Invoices"
     action="action_agri_customer_invoices"
     sequence="80"
-/>
+  />
+
+
+    <menuitem
+        id="menu_agri_machine_pricing"
+        name="Machine Pricing"
+        action="action_agri_machine_pricing"
+        sequence="90"
+    />
+
 
 </odoo>
