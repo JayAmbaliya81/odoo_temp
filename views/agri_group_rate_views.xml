@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="agri_group_rate_view_list" model="ir.ui.view">
+        <field name="name">agri.group.rate.list</field>
+        <field name="model">agri.group.rate</field>
+        <field name="arch" type="xml">
+            <list string="Agreed Group Rates">
+                <field name="name"/>
+                <field name="service_type"/>
+                <field name="standard_rate"/>
+                <field name="agreed_rate"/>
+                <field name="rate_unit"/>
+                <field name="min_families"/>
+                <field name="village_id" optional="show"/>
+                <field name="organizer_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="agri_group_rate_view_form" model="ir.ui.view">
+        <field name="name">agri.group.rate.form</field>
+        <field name="model">agri.group.rate</field>
+        <field name="arch" type="xml">
+            <form string="Agreed Group Rate">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Kampel Sarpanch 20-Family Rate"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="service_type"/>
+                            <field name="standard_rate"/>
+                            <field name="agreed_rate"/>
+                            <field name="rate_unit"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="min_families"/>
+                            <field name="village_id"/>
+                            <field name="organizer_id"/>
+                            <field name="valid_from"/>
+                            <field name="valid_to"/>
+                        </group>
+                    </group>
+                    <group string="Agreement Notes">
+                        <field name="notes" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_agri_group_rate" model="ir.actions.act_window">
+        <field name="name">Agreed Group Rates</field>
+        <field name="res_model">agri.group.rate</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Define agreed group rates for village clusters and Sarpanch bookings
+            </p>
+        </field>
+    </record>
+</odoo>

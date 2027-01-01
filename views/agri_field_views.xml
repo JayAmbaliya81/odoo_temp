@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="agri_field_view_list" model="ir.ui.view">
+        <field name="name">agri.field.list</field>
+        <field name="model">agri.field</field>
+        <field name="arch" type="xml">
+            <list string="Saved Fields">
+                <field name="name"/>
+                <field name="farmer_id"/>
+                <field name="village_id"/>
+                <field name="district_id" optional="show"/>
+                <field name="area_bigha" sum="Total Bigha"/>
+                <field name="area_acres" sum="Total Acres"/>
+                <field name="usual_crop"/>
+                <field name="soil_type" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="agri_field_view_form" model="ir.ui.view">
+        <field name="name">agri.field.form</field>
+        <field name="model">agri.field</field>
+        <field name="arch" type="xml">
+            <form string="Saved Field Profile">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Nadi Wala Khet"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Ownership &amp; Location">
+                            <field name="farmer_id" context="{'default_is_farmer': True}"/>
+                            <field name="village_id"/>
+                            <field name="district_id"/>
+                            <field name="landmark" placeholder="e.g. Near Hanuman Mandir Road"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Measurements &amp; Crop">
+                            <field name="bigha_to_acre"/>
+                            <field name="area_bigha"/>
+                            <field name="area_acres"/>
+                            <field name="usual_crop"/>
+                            <field name="soil_type"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="agri_field_view_search" model="ir.ui.view">
+        <field name="name">agri.field.search</field>
+        <field name="model">agri.field</field>
+        <field name="arch" type="xml">
+            <search string="Search Saved Fields">
+                <field name="name"/>
+                <field name="farmer_id"/>
+                <field name="village_id"/>
+                <field name="district_id"/>
+                <filter string="Soybean Fields" name="crop_soybean" domain="[('usual_crop', '=', 'soybean')]"/>
+                <filter string="Wheat Fields" name="crop_wheat" domain="[('usual_crop', '=', 'wheat')]"/>
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Farmer" name="group_farmer" context="{'group_by': 'farmer_id'}"/>
+                    <filter string="Village" name="group_village" context="{'group_by': 'village_id'}"/>
+                    <filter string="Usual Crop" name="group_crop" context="{'group_by': 'usual_crop'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_agri_field" model="ir.actions.act_window">
+        <field name="name">Saved Fields</field>
+        <field name="res_model">agri.field</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Save a farmer's field measurements once
+            </p>
+            <p>
+                Returning farmers can pick their saved field during booking without re-measuring Bigha or Acres.
+            </p>
+        </field>
+    </record>
+</odoo>

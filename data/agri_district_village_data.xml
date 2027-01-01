@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Districts with configurable Bigha-to-Acre conversion factors -->
+    <record id="district_indore" model="agri.district">
+        <field name="name">Indore</field>
+        <field name="code">IND</field>
+        <field name="bigha_to_acre">0.625</field>
+        <field name="notes">Standard Malwa / Indore district conversion: 1 Pakka Bigha = 0.625 Acres (5/8 acre).</field>
+    </record>
+
+    <record id="district_dewas" model="agri.district">
+        <field name="name">Dewas</field>
+        <field name="code">DEW</field>
+        <field name="bigha_to_acre">0.625</field>
+        <field name="notes">Dewas district conversion: 1 Bigha = 0.625 Acres.</field>
+    </record>
+
+    <record id="district_ujjain" model="agri.district">
+        <field name="name">Ujjain</field>
+        <field name="code">UJJ</field>
+        <field name="bigha_to_acre">0.500</field>
+        <field name="notes">Ujjain local bigha conversion: 1 Bigha = 0.500 Acres (configurable).</field>
+    </record>
+
+    <record id="district_dhar" model="agri.district">
+        <field name="name">Dhar</field>
+        <field name="code">DHA</field>
+        <field name="bigha_to_acre">0.550</field>
+        <field name="notes">Dhar district conversion: 1 Bigha = 0.550 Acres (configurable).</field>
+    </record>
+
+    <!-- 40 Villages around Indore -->
+    <record id="village_01_rau" model="agri.village">
+        <field name="name">Rau</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">453331</field>
+        <field name="distance_from_hub_km">12.0</field>
+    </record>
+    <record id="village_02_manglia" model="agri.village">
+        <field name="name">Manglia</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Sanwer</field>
+        <field name="pin_code">453771</field>
+        <field name="distance_from_hub_km">15.0</field>
+    </record>
+    <record id="village_03_hatod" model="agri.village">
+        <field name="name">Hatod</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Hatod</field>
+        <field name="pin_code">453111</field>
+        <field name="distance_from_hub_km">18.0</field>
+    </record>
+    <record id="village_04_sanwer" model="agri.village">
+        <field name="name">Sanwer</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Sanwer</field>
+        <field name="pin_code">453551</field>
+        <field name="distance_from_hub_km">30.0</field>
+    </record>
+    <record id="village_05_depalpur" model="agri.village">
+        <field name="name">Depalpur</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Depalpur</field>
+        <field name="pin_code">453115</field>
+        <field name="distance_from_hub_km">40.0</field>
+    </record>
+    <record id="village_06_betma" model="agri.village">
+        <field name="name">Betma</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Depalpur</field>
+        <field name="pin_code">453001</field>
+        <field name="distance_from_hub_km">32.0</field>
+    </record>
+    <record id="village_07_kampel" model="agri.village">
+        <field name="name">Kampel</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">452020</field>
+        <field name="distance_from_hub_km">22.0</field>
+    </record>
+    <record id="village_08_simrol" model="agri.village">
+        <field name="name">Simrol</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Dr. Ambedkar Nagar (Mhow)</field>
+        <field name="pin_code">452020</field>
+        <field name="distance_from_hub_km">20.0</field>
+    </record>
+    <record id="village_09_khudel" model="agri.village">
+        <field name="name">Khudel</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">452016</field>
+        <field name="distance_from_hub_km">16.0</field>
+    </record>
+    <record id="village_10_tillore_khurd" model="agri.village">
+        <field name="name">Tillore Khurd</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">452020</field>
+        <field name="distance_from_hub_km">19.0</field>
+    </record>
+    <record id="village_11_kanadia" model="agri.village">
+        <field name="name">Kanadia</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">452016</field>
+        <field name="distance_from_hub_km">10.0</field>
+    </record>
+    <record id="village_12_rangwasa" model="agri.village">
+        <field name="name">Rangwasa</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">453331</field>
+        <field name="distance_from_hub_km">14.0</field>
+    </record>
+    <record id="village_13_bijalpur" model="agri.village">
+        <field name="name">Bijalpur</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">452012</field>
+        <field name="distance_from_hub_km">8.0</field>
+    </record>
+    <record id="village_14_palda" model="agri.village">
+        <field name="name">Palda</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">452020</field>
+        <field name="distance_from_hub_km">7.0</field>
+    </record>
+    <record id="village_15_lasudia_mori" model="agri.village">
+        <field name="name">Lasudia Mori</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">452010</field>
+        <field name="distance_from_hub_km">11.0</field>
+    </record>
+    <record id="village_16_dakachya" model="agri.village">
+        <field name="name">Dakachya</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Sanwer</field>
+        <field name="pin_code">453771</field>
+        <field name="distance_from_hub_km">24.0</field>
+    </record>
+    <record id="village_17_kshipra" model="agri.village">
+        <field name="name">Kshipra</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Sanwer</field>
+        <field name="pin_code">453771</field>
+        <field name="distance_from_hub_km">27.0</field>
+    </record>
+    <record id="village_18_gautampura" model="agri.village">
+        <field name="name">Gautampura</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Depalpur</field>
+        <field name="pin_code">453220</field>
+        <field name="distance_from_hub_km">48.0</field>
+    </record>
+    <record id="village_19_machal" model="agri.village">
+        <field name="name">Machal</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Depalpur</field>
+        <field name="pin_code">453001</field>
+        <field name="distance_from_hub_km">26.0</field>
+    </record>
+    <record id="village_20_datoda" model="agri.village">
+        <field name="name">Datoda</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Dr. Ambedkar Nagar (Mhow)</field>
+        <field name="pin_code">453441</field>
+        <field name="distance_from_hub_km">23.0</field>
+    </record>
+    <record id="village_21_mend" model="agri.village">
+        <field name="name">Mend</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Dr. Ambedkar Nagar (Mhow)</field>
+        <field name="pin_code">453441</field>
+        <field name="distance_from_hub_km">25.0</field>
+    </record>
+    <record id="village_22_jamli" model="agri.village">
+        <field name="name">Jamli</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Dr. Ambedkar Nagar (Mhow)</field>
+        <field name="pin_code">453441</field>
+        <field name="distance_from_hub_km">29.0</field>
+    </record>
+    <record id="village_23_choral" model="agri.village">
+        <field name="name">Choral</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Dr. Ambedkar Nagar (Mhow)</field>
+        <field name="pin_code">453441</field>
+        <field name="distance_from_hub_km">38.0</field>
+    </record>
+    <record id="village_24_barlai_jagir" model="agri.village">
+        <field name="name">Barlai Jagir</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Sanwer</field>
+        <field name="pin_code">453771</field>
+        <field name="distance_from_hub_km">21.0</field>
+    </record>
+    <record id="village_25_ralamandal" model="agri.village">
+        <field name="name">Ralamandal</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">452020</field>
+        <field name="distance_from_hub_km">13.0</field>
+    </record>
+    <record id="village_26_limbodi" model="agri.village">
+        <field name="name">Limbodi</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">452020</field>
+        <field name="distance_from_hub_km">9.0</field>
+    </record>
+    <record id="village_27_talawali_chanda" model="agri.village">
+        <field name="name">Talawali Chanda</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">453771</field>
+        <field name="distance_from_hub_km">14.0</field>
+    </record>
+    <record id="village_28_kelod_kartal" model="agri.village">
+        <field name="name">Kelod Kartal</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">452020</field>
+        <field name="distance_from_hub_km">11.0</field>
+    </record>
+    <record id="village_29_piplya_kumar" model="agri.village">
+        <field name="name">Piplya Kumar</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">452010</field>
+        <field name="distance_from_hub_km">9.5</field>
+    </record>
+    <record id="village_30_bhawrasla" model="agri.village">
+        <field name="name">Bhawrasla</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">453555</field>
+        <field name="distance_from_hub_km">12.5</field>
+    </record>
+    <record id="village_31_bada_bangarda" model="agri.village">
+        <field name="name">Bada Bangarda</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">452005</field>
+        <field name="distance_from_hub_km">11.5</field>
+    </record>
+    <record id="village_32_tigriya_badshah" model="agri.village">
+        <field name="name">Tigriya Badshah</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">452005</field>
+        <field name="distance_from_hub_km">13.5</field>
+    </record>
+    <record id="village_33_ajnod" model="agri.village">
+        <field name="name">Ajnod</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Sanwer</field>
+        <field name="pin_code">453551</field>
+        <field name="distance_from_hub_km">33.0</field>
+    </record>
+    <record id="village_34_chandrawatiganj" model="agri.village">
+        <field name="name">Chandrawatiganj</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Sanwer</field>
+        <field name="pin_code">453551</field>
+        <field name="distance_from_hub_km">36.0</field>
+    </record>
+    <record id="village_35_panod" model="agri.village">
+        <field name="name">Panod</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">452020</field>
+        <field name="distance_from_hub_km">20.5</field>
+    </record>
+    <record id="village_36_umaria" model="agri.village">
+        <field name="name">Umaria</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Dr. Ambedkar Nagar (Mhow)</field>
+        <field name="pin_code">453441</field>
+        <field name="distance_from_hub_km">18.5</field>
+    </record>
+    <record id="village_37_pedmi" model="agri.village">
+        <field name="name">Pedmi</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Indore</field>
+        <field name="pin_code">452020</field>
+        <field name="distance_from_hub_km">24.5</field>
+    </record>
+    <record id="village_38_palia_haidar" model="agri.village">
+        <field name="name">Palia Haidar</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Hatod</field>
+        <field name="pin_code">453111</field>
+        <field name="distance_from_hub_km">17.5</field>
+    </record>
+    <record id="village_39_gadra_khedi" model="agri.village">
+        <field name="name">Gadra Khedi</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Hatod</field>
+        <field name="pin_code">453111</field>
+        <field name="distance_from_hub_km">21.5</field>
+    </record>
+    <record id="village_40_kudana" model="agri.village">
+        <field name="name">Kudana</field>
+        <field name="district_id" ref="district_indore"/>
+        <field name="tehsil">Sanwer</field>
+        <field name="pin_code">453551</field>
+        <field name="distance_from_hub_km">28.5</field>
+    </record>
+</odoo>

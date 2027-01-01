@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="agri_booking_view_list" model="ir.ui.view">
+        <field name="name">agri.booking.list</field>
+        <field name="model">agri.booking</field>
+        <field name="arch" type="xml">
+            <list string="Equipment Bookings"
+                  decoration-muted="state == 'cancelled'"
+                  decoration-success="state == 'done'"
+                  decoration-info="state in ('confirmed', 'scheduled')"
+                  decoration-warning="state == 'in_progress'"
+                  sample="1">
+                <field name="name"/>
+                <field name="preferred_datetime"/>
+                <field name="farmer_id"/>
+                <field name="farmer_phone" optional="show"/>
+                <field name="village_id"/>
+                <field name="field_id" optional="show"/>
+                <field name="area_acres" sum="Total Acres"/>
+                <field name="service_type"/>
+                <field name="crop" optional="show"/>
+                <field name="request_source" optional="show"/>
+                <field name="is_group_booking" optional="show"/>
+                <field name="family_count" optional="hide"/>
+                <field name="agreed_rate" optional="show"/>
+                <field name="confirmation_sent" widget="boolean_toggle" readonly="1" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-muted="state == 'cancelled'"
+                       decoration-info="state == 'confirmed'"
+                       decoration-primary="state == 'scheduled'"
+                       decoration-warning="state == 'in_progress'"
+                       decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="agri_booking_view_form" model="ir.ui.view">
+        <field name="name">agri.booking.form</field>
+        <field name="model">agri.booking</field>
+        <field name="arch" type="xml">
+            <form string="Equipment Booking">
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object"
+                            class="btn-primary" invisible="state != 'inquiry'"/>
+                    <button name="action_schedule" string="Mark Scheduled" type="object"
+                            class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="action_start" string="Start Work" type="object"
+                            class="btn-primary" invisible="state != 'scheduled'"/>
+                    <button name="action_done" string="Mark Done" type="object"
+                            class="btn-success" invisible="state != 'in_progress'"/>
+                    <button name="action_send_hindi_confirmation"
+                            string="Send Confirmation"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="state == 'cancelled'"/>
+                    <button name="action_open_call_note_wizard"
+                            string="Log Call Note"
+                            type="object"
+                            class="btn-secondary"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state in ('done', 'cancelled')"/>
+                    <button name="action_reset_inquiry" string="Reset to Inquiry" type="object"
+                            invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="inquiry,confirmed,scheduled,in_progress,done"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-danger"
+                            invisible="state != 'cancelled'"/>
+                    <widget name="web_ribbon" title="Hindi SMS Sent" bg_color="text-bg-success"
+                            invisible="not confirmation_sent or state == 'cancelled'"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Farmer &amp; Field">
+                            <field name="farmer_id"
+                                   context="{'default_is_farmer': True}"
+                                   readonly="state in ('done', 'cancelled')"/>
+                            <field name="farmer_phone"/>
+                            <field name="field_id"
+                                   domain="[('farmer_id', '=', farmer_id)]"
+                                   context="{'default_farmer_id': farmer_id, 'default_village_id': village_id}"
+                                   readonly="state in ('done', 'cancelled')"/>
+                            <field name="village_id" readonly="state in ('done', 'cancelled')"/>
+                            <field name="district_id"/>
+                            <field name="bigha_to_acre"/>
+                            <field name="area_bigha" readonly="state in ('done', 'cancelled')"/>
+                            <field name="area_acres" readonly="state in ('done', 'cancelled')"/>
+                        </group>
+                        <group string="Booking Intake &amp; Service">
+                            <field name="request_source" readonly="state in ('done', 'cancelled')"/>
+                            <field name="service_type" readonly="state in ('done', 'cancelled')"/>
+                            <field name="crop" readonly="state in ('done', 'cancelled')"/>
+                            <field name="preferred_datetime" readonly="state in ('done', 'cancelled')"/>
+                            <field name="booking_timestamp"/>
+                            <field name="standard_rate"/>
+                            <field name="rate_unit"/>
+                            <field name="agreed_rate" readonly="not apply_group_rate or state in ('done', 'cancelled')"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Group Booking &amp; Agreed Rate" name="group_booking">
+                            <group>
+                                <group>
+                                    <field name="is_group_booking" readonly="state in ('done', 'cancelled')"/>
+                                    <field name="group_name"
+                                           invisible="not is_group_booking"
+                                           placeholder="e.g. Kampel 20-Family Sowing Group"/>
+                                    <field name="group_organizer_id"
+                                           invisible="not is_group_booking"
+                                           context="{'default_is_farmer': True, 'default_is_sarpanch': True}"/>
+                                    <field name="family_count"
+                                           invisible="not is_group_booking"/>
+                                </group>
+                                <group>
+                                    <field name="apply_group_rate"
+                                           invisible="not is_group_booking"/>
+                                    <field name="group_rate_id"
+                                           invisible="not apply_group_rate"
+                                           domain="[('service_type', '=', service_type)]"/>
+                                    <field name="agreed_rate"
+                                           invisible="not apply_group_rate"/>
+                                </group>
+                            </group>
+                            <field name="group_member_ids"
+                                   invisible="not is_group_booking"
+                                   context="{'default_is_farmer': True, 'default_village_id': village_id}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="phone"/>
+                                    <field name="village_id"/>
+                                    <field name="total_land_acres"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Hindi Confirmation &amp; Call Notes" name="confirmation_notes">
+                            <group>
+                                <group string="Intake / Voice Note Summary">
+                                    <field name="notes" nolabel="1"
+                                           placeholder="Details from phone call, missed call follow-up, or WhatsApp voice note..."/>
+                                </group>
+                                <group string="Hindi Confirmation Status">
+                                    <field name="confirmation_sent"/>
+                                    <field name="confirmation_sent_at"/>
+                                    <field name="last_hindi_message" nolabel="1" colspan="2"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="agri_booking_view_search" model="ir.ui.view">
+        <field name="name">agri.booking.search</field>
+        <field name="model">agri.booking</field>
+        <field name="arch" type="xml">
+            <search string="Search Bookings">
+                <field name="name"/>
+                <field name="farmer_id"/>
+                <field name="village_id"/>
+                <field name="field_id"/>
+                <field name="crop"/>
+                <field name="group_name"/>
+                <filter string="Inquiry" name="state_inquiry" domain="[('state', '=', 'inquiry')]"/>
+                <filter string="Confirmed" name="state_confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter string="Scheduled" name="state_scheduled" domain="[('state', '=', 'scheduled')]"/>
+                <filter string="In Progress" name="state_in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Done" name="state_done" domain="[('state', '=', 'done')]"/>
+                <filter string="Cancelled" name="state_cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter string="Group Bookings" name="filter_group_bookings" domain="[('is_group_booking', '=', True)]"/>
+                <filter string="Missed Calls &amp; WhatsApp Voice" name="filter_async_requests"
+                        domain="[('request_source', 'in', ('missed_call', 'whatsapp_voice'))]"/>
+                <filter string="Pending Hindi Confirmation" name="filter_pending_confirmation"
+                        domain="[('confirmation_sent', '=', False), ('state', '!=', 'cancelled')]"/>
+                <group>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Service Requested" name="group_service" context="{'group_by': 'service_type'}"/>
+                    <filter string="Village" name="group_village" context="{'group_by': 'village_id'}"/>
+                    <filter string="Crop" name="group_crop" context="{'group_by': 'crop'}"/>
+                    <filter string="Request Source" name="group_source" context="{'group_by': 'request_source'}"/>
+                    <filter string="Preferred Date" name="group_preferred_date" context="{'group_by': 'preferred_datetime:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="agri_booking_view_kanban" model="ir.ui.view">
+        <field name="name">agri.booking.kanban</field>
+        <field name="model">agri.booking</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" sample="1">
+                <field name="name"/>
+                <field name="state"/>
+                <field name="farmer_id"/>
+                <field name="village_id"/>
+                <field name="service_type"/>
+                <field name="crop"/>
+                <field name="request_source"/>
+                <field name="area_acres"/>
+                <field name="preferred_datetime"/>
+                <field name="is_group_booking"/>
+                <field name="family_count"/>
+                <field name="confirmation_sent"/>
+                <progressbar field="activity_state" colors='{"planned": "success", "today": "warning", "overdue": "danger"}'/>
+                <templates>
+                    <t t-name="card">
+                        <main>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <field name="name" class="fw-bolder fs-6"/>
+                                <span t-if="record.is_group_booking.raw_value" class="badge text-bg-info">
+                                    Group (<field name="family_count"/>)
+                                </span>
+                            </div>
+                            <div class="fw-bold">
+                                <field name="farmer_id"/>
+                            </div>
+                            <div class="text-muted small">
+                                <i class="fa fa-map-marker me-1" title="Village"/>
+                                <field name="village_id"/>
+                                <t t-if="record.area_acres.raw_value">
+                                    — <field name="area_acres"/> acres
+                                </t>
+                            </div>
+                            <div class="mt-1">
+                                <span class="badge text-bg-secondary me-1">
+                                    <field name="service_type"/>
+                                </span>
+                                <span class="badge text-bg-light">
+                                    <field name="crop"/>
+                                </span>
+                            </div>
+                            <div class="small text-muted mt-1">
+                                <i class="fa fa-clock-o me-1" title="Preferred Date/Time"/>
+                                <field name="preferred_datetime"/>
+                            </div>
+                            <footer class="pt-1 mt-1">
+                                <div class="d-flex justify-content-between align-items-center w-100">
+                                    <span class="small text-muted">
+                                        <field name="request_source"/>
+                                    </span>
+                                    <div class="d-flex align-items-center gap-1">
+                                        <span t-if="record.confirmation_sent.raw_value"
+                                              class="badge text-bg-success"
+                                              title="Hindi confirmation sent">
+                                            Hindi Sent
+                                        </span>
+                                        <field name="activity_ids" widget="kanban_activity"/>
+                                    </div>
+                                </div>
+                            </footer>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_agri_booking" model="ir.actions.act_window">
+        <field name="name">Equipment Bookings</field>
+        <field name="res_model">agri.booking</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Log your first farmer equipment booking
+            </p>
+            <p>
+                Capture phone calls, missed calls, and WhatsApp voice notes, pick saved fields, and send Hindi confirmations in one click.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_agri_booking_async" model="ir.actions.act_window">
+        <field name="name">Missed Calls &amp; Voice Notes</field>
+        <field name="res_model">agri.booking</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'search_default_filter_async_requests': 1}</field>
+    </record>
+
+    <record id="action_agri_booking_groups" model="ir.actions.act_window">
+        <field name="name">Group &amp; Sarpanch Bookings</field>
+        <field name="res_model">agri.booking</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="context">{'default_is_group_booking': True, 'search_default_filter_group_bookings': 1}</field>
+    </record>
+</odoo>
