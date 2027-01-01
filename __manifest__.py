@@ -1,15 +1,25 @@
+
 {
-    'name': "Agricultural Rental System",
-    'depends':['base', 'website'],
-    'application':True,
-    'data':[
-        'security/ir.access.csv',
-        'views/estate_property_views.xml',
-        'views/estate_property_type_views.xml',
-        'views/estate_property_tag_views.xml',
-        'views/estate_menu.xml',
-        
-    ]
+    'name': 'Agricultural Rental System',
+    'version': '1.0.0',
+    'category': 'Services',
+    'summary': 'Agricultural Machinery Rental and Management',
+
+    'depends': [
+        'base',
+        'contacts',
+        'website',
+        'mail',
+        'account',
+        'hr',
+        'fleet',
+        'stock',
+        'maintenance',
+    ],
+
+    'data': [],
+
+    'application': True,
+    'installable': True,
+    'license': 'LGPL-3',
 }
-
-
