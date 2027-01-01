@@ -14,8 +14,25 @@ class AgriJobLog(models.Model):
         readonly=True,
         default='New',
     )
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        required=True,
+        default=lambda self: self.env.company,
+        index=True,
+    )
     farmer_id = fields.Many2one('res.partner', string='Farmer', required=True)
     machine_id = fields.Many2one('fleet.vehicle', string='Machine / Tractor', required=True)
+    machine_type = fields.Selection(
+        [
+            ('tractor_rotavator', 'Tractor + Rotavator'),
+            ('seed_drill', 'Seed Drill'),
+            ('combine_harvester', 'Combine Harvester'),
+        ],
+        string='Service / Machine Type',
+        default='tractor_rotavator',
+        required=True,
+    )
     operator_id = fields.Many2one('hr.employee', string='Operator', required=True)
     work_date = fields.Date(string='Work Date', required=True, default=fields.Date.context_today)
     state = fields.Selection(
@@ -48,6 +65,12 @@ class AgriJobLog(models.Model):
     farmer_confirmed = fields.Boolean(string='Farmer Confirmed', default=False)
     notes = fields.Text(string='Notes')
     diesel_log_ids = fields.One2many('agri.diesel.log', 'job_log_id', string='Diesel Logs')
+    invoice_ids = fields.One2many('account.move', 'agri_job_log_id', string='Customer Invoices')
+    invoice_count = fields.Integer(string='Invoices', compute='_compute_invoice_count')
+
+    def _compute_invoice_count(self):
+        for rec in self:
+            rec.invoice_count = len(rec.invoice_ids.filtered(lambda m: m.state != 'cancel'))
 
     @api.depends('start_hour_meter', 'end_hour_meter', 'downtime_hours')
     def _compute_hours(self):
@@ -77,3 +100,28 @@ class AgriJobLog(models.Model):
 
     def action_complete_job(self):
         self.write({'state': 'completed'})
+
+    def action_create_invoice(self):
+        self.ensure_one()
+        move_helper = self.env['account.move'].new({
+            'move_type': 'out_invoice',
+            'partner_id': self.farmer_id.id,
+            'company_id': self.company_id.id,
+            'agri_job_log_id': self.id,
+        })
+        return move_helper.action_generate_agri_job_invoice()
+
+    def action_view_invoices(self):
+        self.ensure_one()
+        invoices = self.invoice_ids.filtered(lambda m: m.state != 'cancel')
+        action = {
+            'type': 'ir.actions.act_window',
+            'name': _('Job Invoices'),
+            'res_model': 'account.move',
+            'view_mode': 'list,form',
+            'domain': [('agri_job_log_id', '=', self.id)],
+            'context': {'default_move_type': 'out_invoice'},
+        }
+        if len(invoices) == 1:
+            action.update({'view_mode': 'form', 'res_id': invoices.id})
+        return action

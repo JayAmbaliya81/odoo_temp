@@ -31,12 +31,14 @@
                             type="object"
                             string="Approve"
                             class="btn-primary"
+                            groups="odoo_temp.group_agri_accountant"
                             invisible="payment_status != 'draft'"/>
 
                     <button name="action_mark_paid"
                             type="object"
                             string="Mark as Paid"
                             class="btn-primary"
+                            groups="odoo_temp.group_agri_accountant"
                             invisible="payment_status != 'approved'"/>
 
                     <field name="payment_status"
@@ -64,6 +66,7 @@
                             <field name="total_payout"/>
                             <field name="currency_id"/>
                             <field name="payment_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
 

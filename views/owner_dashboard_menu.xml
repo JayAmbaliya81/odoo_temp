@@ -6,7 +6,26 @@
         name="Owner Dashboard"
         parent="menu_agri_field_tools_root"
         action="action_agri_owner_dashboard"
+        groups="odoo_temp.group_agri_accountant,base.group_system"
         sequence="5"
+    />
+
+    <menuitem
+        id="menu_agri_machine_income_cost"
+        name="Income vs Running Cost"
+        parent="menu_agri_field_tools_root"
+        action="action_agri_machine_income_cost"
+        groups="odoo_temp.group_agri_accountant,base.group_system"
+        sequence="35"
+    />
+
+    <menuitem
+        id="menu_agri_machine_utilization"
+        name="Machine Utilization"
+        parent="menu_agri_field_tools_root"
+        action="action_agri_machine_utilization"
+        groups="odoo_temp.group_agri_accountant,base.group_system"
+        sequence="36"
     />
 
     <menuitem
@@ -14,6 +33,7 @@
         name="Maintenance Expenses"
         parent="menu_agri_field_tools_root"
         action="action_agri_maintenance_cost"
+        groups="odoo_temp.group_agri_accountant,base.group_system"
         sequence="40"
     />
 

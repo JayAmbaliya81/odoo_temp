@@ -8,7 +8,7 @@
         sequence="50"
     />
 
-        <menuitem
+    <menuitem
         id="menu_agri_operator_payout"
         name="Operator Payouts"
         action="action_agri_operator_payout"
@@ -23,12 +23,29 @@
     />
 
     <menuitem
-    id="menu_agri_customer_invoices"
-    name="Agriculture Invoices"
-    action="action_agri_customer_invoices"
-    sequence="80"
-  />
+        id="menu_agri_khata_dues"
+        name="Pending Dues"
+        parent="menu_agri_field_tools_root"
+        action="action_agri_khata_dues"
+        groups="odoo_temp.group_agri_accountant,base.group_system"
+        sequence="72"
+    />
 
+    <menuitem
+        id="menu_agri_customer_invoices"
+        name="Agriculture Invoices"
+        action="action_agri_customer_invoices"
+        sequence="80"
+    />
+
+    <menuitem
+        id="menu_agri_overdue_invoices"
+        name="Overdue Invoices"
+        parent="menu_agri_field_tools_root"
+        action="action_agri_overdue_invoices"
+        groups="odoo_temp.group_agri_accountant,base.group_system"
+        sequence="82"
+    />
 
     <menuitem
         id="menu_agri_machine_pricing"
@@ -36,6 +53,5 @@
         action="action_agri_machine_pricing"
         sequence="90"
     />
-
 
 </odoo>

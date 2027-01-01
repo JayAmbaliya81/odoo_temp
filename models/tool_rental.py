@@ -14,6 +14,13 @@ class AgriToolRental(models.Model):
         readonly=True,
         default='New',
     )
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        required=True,
+        default=lambda self: self.env.company,
+        index=True,
+    )
     farmer_id = fields.Many2one('res.partner', string='Farmer', required=True)
     tool_name = fields.Char(string='Tool Name', required=True)
     state = fields.Selection(
@@ -62,6 +69,12 @@ class AgriToolRental(models.Model):
 
     condition_out = fields.Text(string='Condition at Checkout')
     condition_in = fields.Text(string='Condition at Return')
+    invoice_ids = fields.One2many('account.move', 'agri_tool_rental_id', string='Customer Invoices')
+    invoice_count = fields.Integer(string='Invoices', compute='_compute_invoice_count')
+
+    def _compute_invoice_count(self):
+        for rec in self:
+            rec.invoice_count = len(rec.invoice_ids.filtered(lambda m: m.state != 'cancel'))
 
     @api.depends(
         'expected_return_date',
@@ -124,3 +137,28 @@ class AgriToolRental(models.Model):
             if not rec.actual_return_date:
                 vals['actual_return_date'] = today
             rec.write(vals)
+
+    def action_create_invoice(self):
+        self.ensure_one()
+        move_helper = self.env['account.move'].new({
+            'move_type': 'out_invoice',
+            'partner_id': self.farmer_id.id,
+            'company_id': self.company_id.id,
+            'agri_tool_rental_id': self.id,
+        })
+        return move_helper.action_generate_agri_rental_invoice()
+
+    def action_view_invoices(self):
+        self.ensure_one()
+        invoices = self.invoice_ids.filtered(lambda m: m.state != 'cancel')
+        action = {
+            'type': 'ir.actions.act_window',
+            'name': _('Rental Invoices'),
+            'res_model': 'account.move',
+            'view_mode': 'list,form',
+            'domain': [('agri_tool_rental_id', '=', self.id)],
+            'context': {'default_move_type': 'out_invoice'},
+        }
+        if len(invoices) == 1:
+            action.update({'view_mode': 'form', 'res_id': invoices.id})
+        return action

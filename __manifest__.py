@@ -108,6 +108,9 @@ Part 3: Dharti Field & Tools
         'views/menu_views.xml',
         'views/owner_dashboard_menu.xml',
 
+        # Reports
+        'report/owner_dashboard_report.xml',
+
         # Scheduled Actions
         'data/cron.xml',
     ],

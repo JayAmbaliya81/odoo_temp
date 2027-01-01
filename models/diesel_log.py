@@ -14,6 +14,13 @@ class AgriDieselLog(models.Model):
         readonly=True,
         default='New',
     )
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        required=True,
+        default=lambda self: self.env.company,
+        index=True,
+    )
     date = fields.Date(string='Date', required=True, default=fields.Date.context_today)
     machine_id = fields.Many2one('fleet.vehicle', string='Machine / Tractor', required=True)
     job_log_id = fields.Many2one('agri.job.log', string='Field Job Log', ondelete='set null')
