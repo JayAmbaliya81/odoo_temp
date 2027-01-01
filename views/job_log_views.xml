@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_agri_job_log_list" model="ir.ui.view">
+        <field name="name">agri.job.log.list</field>
+        <field name="model">agri.job.log</field>
+        <field name="arch" type="xml">
+            <list string="Field Job Logs">
+                <field name="name"/>
+                <field name="work_date"/>
+                <field name="farmer_id"/>
+                <field name="machine_id"/>
+                <field name="operator_id"/>
+                <field name="total_engine_hours"/>
+                <field name="billable_hours"/>
+                <field name="area_covered_acres"/>
+                <field name="farmer_confirmed"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-warning="state == 'in_progress'"
+                       decoration-success="state == 'completed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_agri_job_log_form" model="ir.ui.view">
+        <field name="name">agri.job.log.form</field>
+        <field name="model">agri.job.log</field>
+        <field name="arch" type="xml">
+            <form string="Field Job Log">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,completed"
+                           options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Job Details">
+                            <field name="farmer_id"/>
+                            <field name="machine_id"/>
+                            <field name="operator_id"/>
+                            <field name="work_date"/>
+                        </group>
+                        <group string="Metering &amp; Area">
+                            <field name="start_hour_meter"/>
+                            <field name="end_hour_meter"/>
+                            <field name="downtime_hours"/>
+                            <field name="total_engine_hours"/>
+                            <field name="billable_hours"/>
+                            <field name="area_covered_acres"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Verification &amp; Notes" name="verification">
+                            <group>
+                                <group>
+                                    <field name="farmer_confirmed"/>
+                                </group>
+                                <group>
+                                    <field name="field_photo" widget="image" options="{'size': [300, 300]}"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="notes" placeholder="Field observations, soil condition, downtime reason..."/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_agri_job_log_search" model="ir.ui.view">
+        <field name="name">agri.job.log.search</field>
+        <field name="model">agri.job.log</field>
+        <field name="arch" type="xml">
+            <search string="Field Job Logs">
+                <field name="name"/>
+                <field name="farmer_id"/>
+                <field name="machine_id"/>
+                <field name="operator_id"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="In Progress" name="in_progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter string="Completed" name="completed" domain="[('state', '=', 'completed')]"/>
+                <filter string="Farmer Confirmed" name="confirmed" domain="[('farmer_confirmed', '=', True)]"/>
+                <separator/>
+                <filter string="Farmer" name="group_farmer" context="{'group_by': 'farmer_id'}"/>
+                <filter string="Machine" name="group_machine" context="{'group_by': 'machine_id'}"/>
+                <filter string="Operator" name="group_operator" context="{'group_by': 'operator_id'}"/>
+                <filter string="Work Date" name="group_date" context="{'group_by': 'work_date'}"/>
+                <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_agri_job_log" model="ir.actions.act_window">
+        <field name="name">Field Job Logs</field>
+        <field name="res_model">agri.job.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_agri_job_log"
+              name="Field Job Logs"
+              parent="menu_agri_field_tools_root"
+              action="action_agri_job_log"
+              sequence="10"/>
+</odoo>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_agri_field_tools_root"
+              name="Dharti Field &amp; Tools"
+              sequence="10"/>
+</odoo>
