@@ -25,7 +25,7 @@
             <xpath expr="//field[@name='category_id']" position="after">
                 <field name="is_farmer"/>
                 <field name="is_sarpanch" invisible="not is_farmer"/>
-                <field name="village_id" invisible="not is_farmer" required="is_farmer"/>
+                <field name="village_id" options="{'no_quick_create': True}" invisible="not is_farmer" required="is_farmer"/>
                 <field name="district_id" invisible="not is_farmer"/>
             </xpath>
 
@@ -33,7 +33,7 @@
                 <page string="Farmer Profile &amp; Fields" name="farmer_profile" invisible="not is_farmer">
                     <group>
                         <group string="Village &amp; Land Summary">
-                            <field name="village_id" required="is_farmer"/>
+                            <field name="village_id" options="{'no_quick_create': True}" required="is_farmer"/>
                             <field name="district_id"/>
                             <field name="is_sarpanch"/>
                             <field name="total_land_bigha"/>
@@ -46,7 +46,7 @@
                     <field name="agri_field_ids" context="{'default_farmer_id': id, 'default_village_id': village_id}">
                         <list editable="bottom">
                             <field name="name"/>
-                            <field name="village_id"/>
+                            <field name="village_id" options="{'no_quick_create': True}"/>
                             <field name="area_bigha"/>
                             <field name="area_acres"/>
                             <field name="usual_crop"/>

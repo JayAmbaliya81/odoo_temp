@@ -91,7 +91,7 @@
                                    domain="[('farmer_id', '=', farmer_id)]"
                                    context="{'default_farmer_id': farmer_id, 'default_village_id': village_id}"
                                    readonly="dispatch_state or state in ('done', 'cancelled')"/>
-                            <field name="village_id" readonly="dispatch_state or state in ('done', 'cancelled')"/>
+                            <field name="village_id" options="{'no_quick_create': True}" readonly="dispatch_state or state in ('done', 'cancelled')"/>
                             <field name="district_id"/>
                             <field name="bigha_to_acre"/>
                             <field name="area_bigha" readonly="dispatch_state or state in ('done', 'cancelled')"/>
@@ -142,7 +142,7 @@
                                 <list>
                                     <field name="name"/>
                                     <field name="phone"/>
-                                    <field name="village_id"/>
+                                    <field name="village_id" options="{'no_quick_create': True}"/>
                                     <field name="total_land_acres"/>
                                 </list>
                             </field>

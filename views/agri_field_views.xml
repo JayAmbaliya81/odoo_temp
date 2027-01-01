@@ -33,7 +33,7 @@
                     <group>
                         <group string="Ownership &amp; Location">
                             <field name="farmer_id" context="{'default_is_farmer': True}"/>
-                            <field name="village_id"/>
+                            <field name="village_id" options="{'no_quick_create': True}"/>
                             <field name="district_id"/>
                             <field name="landmark" placeholder="e.g. Near Hanuman Mandir Road"/>
                             <field name="active" invisible="1"/>

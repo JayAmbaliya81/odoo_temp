@@ -47,7 +47,7 @@
                             <field name="booking_id" invisible="not booking_id"/>
                             <field name="preferred_datetime" invisible="not booking_id"/>
                             <field name="farmer_id" readonly="booking_id or state == 'done'"/>
-                            <field name="village_id" readonly="booking_id or state == 'done'"/>
+                            <field name="village_id" options="{'no_quick_create': True}" readonly="booking_id or state == 'done'"/>
                             <field name="field_name" readonly="booking_id"/>
                             <field name="acres" readonly="booking_id"/>
                             <field name="service" readonly="booking_id or state in ['done','in_progress']"/>
@@ -56,9 +56,12 @@
                             <field name="company_id" readonly="booking_id or state in ['done','in_progress']"/>
                         </group>
                         <group string="Dispatch">
-                            <field name="machine_id" domain="[('company_id','=',company_id),('availability','=','available'),('category','in',['tractor','combine'])]" readonly="state in ['done','in_progress']"/>
-                            <field name="implement_id" domain="[('company_id','=',company_id),('availability','=','available'),('category','in',['seed_drill','rotavator','straw_reaper'])]" readonly="state in ['done','in_progress']"/>
-                            <field name="operator_id" domain="[('company_id','=',company_id),('agri_is_operator','=',True),('agri_availability','=','available')]" readonly="state in ['done','in_progress']"/>
+                            <div colspan="2" class="text-muted">Choose the service first. Create available equipment and operators from their own menus. Scheduling requires an operator and both slot times.</div>
+                            <div colspan="2" class="text-muted" invisible="not service or service == 'combine'">Select a tractor and the matching implement.</div>
+                            <div colspan="2" class="text-muted" invisible="service != 'combine'">Select a combine harvester and clear any implement.</div>
+                            <field name="machine_id" options="{'no_create': True}" domain="[('company_id','=',company_id),('availability','=','available'),('category','=','combine' if service == 'combine' else 'tractor')]" readonly="state in ['done','in_progress']"/>
+                            <field name="implement_id" invisible="service == 'combine' and not implement_id" options="{'no_create': True}" domain="[('company_id','=',company_id),('availability','=','available'),('category','=',service)]" readonly="state in ['done','in_progress']"/>
+                            <field name="operator_id" options="{'no_create': True}" domain="[('company_id','=',company_id),('agri_is_operator','=',True),('agri_availability','=','available')]" readonly="state in ['done','in_progress']"/>
                             <field name="start_at" readonly="state in ['done','in_progress']"/>
                             <field name="end_at" readonly="state in ['done','in_progress']"/>
                             <field name="travel_buffer" readonly="state in ['done','in_progress']"/>
