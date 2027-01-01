@@ -22,4 +22,11 @@
         <field name="rate">2000</field>
     </record>
 
+    <record id="pricing_small_tools" model="agri.machine.pricing">
+        <field name="name">Small Tools Rental</field>
+        <field name="machine_type">small_tools</field>
+        <field name="billing_unit">day</field>
+        <field name="rate">300</field>
+    </record>
+
 </odoo>

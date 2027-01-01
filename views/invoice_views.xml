@@ -1,24 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
+    <!-- Inherit Customer Invoice Form for Agriculture fields & Payment Reminders -->
+    <record id="view_move_form_agri_inherit" model="ir.ui.view">
+        <field name="name">account.move.form.agri.inherit</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_log_payment_reminder"
+                        string="Log Payment Reminder"
+                        type="object"
+                        class="btn-secondary"
+                        groups="odoo_temp.group_agri_accountant"
+                        invisible="move_type != 'out_invoice' or state != 'posted' or payment_state in ('paid', 'in_payment', 'reversed')"/>
+            </xpath>
+            <xpath expr="//sheet/notebook" position="inside">
+                <page string="Agriculture Rental" name="agri_rental" invisible="move_type != 'out_invoice'">
+                    <group>
+                        <group string="Source Record">
+                            <field name="agri_invoice_type"/>
+                            <field name="agri_job_log_id"/>
+                            <field name="agri_tool_rental_id"/>
+                        </group>
+                        <group string="Khata &amp; Reminders">
+                            <field name="agri_payment_mode"/>
+                            <field name="agri_reminder_count"/>
+                            <field name="agri_last_reminder_date"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
     <!-- Agriculture Customer Invoice Action -->
-    <record id="action_agri_customer_invoices"
-            model="ir.actions.act_window">
-
+    <record id="action_agri_customer_invoices" model="ir.actions.act_window">
         <field name="name">Agriculture Invoices</field>
-
         <field name="res_model">account.move</field>
-
         <field name="view_mode">list,form</field>
+        <field name="domain">[('move_type', '=', 'out_invoice')]</field>
+        <field name="context">{'default_move_type': 'out_invoice'}</field>
+    </record>
 
-        <field name="domain">
-            [('move_type', '=', 'out_invoice')]
-        </field>
-
-        <field name="context">
-            {'default_move_type': 'out_invoice'}
-        </field>
-
+    <!-- Overdue / Unpaid Farmer Invoices Action -->
+    <record id="action_agri_overdue_invoices" model="ir.actions.act_window">
+        <field name="name">Overdue Farmer Invoices</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('move_type', '=', 'out_invoice'), ('state', '=', 'posted'), ('payment_state', 'in', ('not_paid', 'partial')), ('invoice_date_due', '!=', False)]</field>
+        <field name="context">{'default_move_type': 'out_invoice', 'search_default_late': 1}</field>
     </record>
 
 </odoo>

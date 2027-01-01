@@ -1,19 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 
+    <!-- Owner Dashboard Form -->
     <record id="view_agri_owner_dashboard_form" model="ir.ui.view">
         <field name="name">agri.owner.dashboard.form</field>
         <field name="model">agri.owner.dashboard</field>
         <field name="arch" type="xml">
-            <form string="Owner Dashboard" create="0" edit="0" delete="0">
+            <form string="Owner Dashboard" create="0" delete="0">
+                <header>
+                    <button name="action_export_pdf"
+                            string="Export PDF"
+                            type="object"
+                            class="btn-primary"/>
+                    <button name="action_export_excel"
+                            string="Export Excel"
+                            type="object"
+                            class="btn-secondary"/>
+                </header>
                 <sheet>
-
                     <div class="oe_title">
-                        <h1> Agriculture Owner Dashboard </h1>
+                        <h1>Agriculture Owner Dashboard</h1>
                         <div class="text-muted">
-                            Financial and Machine Performance Overview
+                            Financial, Subsidy, Khata, and Machine Performance Overview
                         </div>
                     </div>
+
+                    <group>
+                        <field name="period" widget="radio" options="{'horizontal': true}"/>
+                    </group>
 
                     <group string="Financial Overview" col="3">
                         <field name="total_income" readonly="1"/>
@@ -22,47 +36,189 @@
                         <field name="diesel_expenses" readonly="1"/>
                         <field name="maintenance_expenses" readonly="1"/>
                         <field name="pending_dues" readonly="1"/>
+                        <field name="total_subsidy_pending" readonly="1"/>
                     </group>
 
                     <group string="Machine Utilization" col="2">
                         <field name="total_engine_hours" readonly="1"/>
                         <field name="billable_hours" readonly="1"/>
                         <field name="downtime_hours" readonly="1"/>
-                        <field name="utilization_percent" widget="percentage" readonly="1"/>
+                        <field name="utilization_percent" readonly="1"/>
                     </group>
 
-                    <group string="Quick Reports" col="2">
-                        <button name="action_view_farmer_dues"
-                                string="View Farmer Dues"
+                    <group string="Analytics &amp; Quick Reports" col="2">
+                        <button name="action_view_income_vs_cost"
+                                string="Income vs Cost (Graph / Pivot)"
                                 type="object"
                                 class="btn-primary"/>
-
+                        <button name="action_view_utilization"
+                                string="Machine Utilization (Graph / Pivot)"
+                                type="object"
+                                class="btn-primary"/>
+                        <button name="action_view_farmer_dues"
+                                string="Pending Dues by Village &amp; Farmer"
+                                type="object"
+                                class="btn-secondary"/>
+                        <button name="action_view_overdue_invoices"
+                                string="Overdue Farmer Invoices"
+                                type="object"
+                                class="btn-secondary"/>
+                        <button name="action_view_subsidies"
+                                string="Subsidy Claims"
+                                type="object"
+                                class="btn-secondary"/>
                         <button name="action_view_jobs"
-                                string="View Completed Jobs"
+                                string="Completed Jobs"
                                 type="object"
                                 class="btn-secondary"/>
-
                         <button name="action_view_diesel"
-                                string="View Diesel Expenses"
+                                string="Diesel Expenses"
                                 type="object"
                                 class="btn-secondary"/>
-
                         <button name="action_view_maintenance"
-                                string="View Maintenance Expenses"
+                                string="Maintenance Expenses"
                                 type="object"
                                 class="btn-secondary"/>
                     </group>
-
                 </sheet>
             </form>
         </field>
     </record>
 
+    <!-- Machine Analytics Views -->
+    <record id="view_agri_machine_analytics_list" model="ir.ui.view">
+        <field name="name">agri.machine.analytics.list</field>
+        <field name="model">agri.machine.analytics</field>
+        <field name="arch" type="xml">
+            <list string="Machine Analytics" create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="machine_id"/>
+                <field name="entry_type"/>
+                <field name="income" sum="Total Income"/>
+                <field name="diesel_cost" sum="Total Diesel"/>
+                <field name="maintenance_cost" sum="Total Maintenance"/>
+                <field name="running_cost" sum="Total Running Cost"/>
+                <field name="net_profit" sum="Net Profit"/>
+                <field name="engine_hours" sum="Total Engine Hours"/>
+                <field name="billable_hours" sum="Billable Hours"/>
+                <field name="idle_hours" sum="Idle Hours"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_agri_machine_analytics_pivot" model="ir.ui.view">
+        <field name="name">agri.machine.analytics.pivot</field>
+        <field name="model">agri.machine.analytics</field>
+        <field name="arch" type="xml">
+            <pivot string="Income vs Running Cost per Machine">
+                <field name="machine_id" type="row"/>
+                <field name="income" type="measure"/>
+                <field name="diesel_cost" type="measure"/>
+                <field name="maintenance_cost" type="measure"/>
+                <field name="running_cost" type="measure"/>
+                <field name="net_profit" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_agri_machine_analytics_graph" model="ir.ui.view">
+        <field name="name">agri.machine.analytics.graph</field>
+        <field name="model">agri.machine.analytics</field>
+        <field name="arch" type="xml">
+            <graph string="Income vs Running Cost per Machine" type="bar">
+                <field name="machine_id" type="row"/>
+                <field name="income" type="measure"/>
+                <field name="running_cost" type="measure"/>
+                <field name="net_profit" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_agri_machine_analytics_util_pivot" model="ir.ui.view">
+        <field name="name">agri.machine.analytics.utilization.pivot</field>
+        <field name="model">agri.machine.analytics</field>
+        <field name="arch" type="xml">
+            <pivot string="Machine Utilization &amp; Idle Time">
+                <field name="machine_id" type="row"/>
+                <field name="engine_hours" type="measure"/>
+                <field name="billable_hours" type="measure"/>
+                <field name="idle_hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_agri_machine_analytics_util_graph" model="ir.ui.view">
+        <field name="name">agri.machine.analytics.utilization.graph</field>
+        <field name="model">agri.machine.analytics</field>
+        <field name="arch" type="xml">
+            <graph string="Machine Utilization &amp; Idle Hours" type="bar">
+                <field name="machine_id" type="row"/>
+                <field name="billable_hours" type="measure"/>
+                <field name="idle_hours" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_agri_machine_analytics_search" model="ir.ui.view">
+        <field name="name">agri.machine.analytics.search</field>
+        <field name="model">agri.machine.analytics</field>
+        <field name="arch" type="xml">
+            <search string="Search Machine Analytics">
+                <field name="machine_id"/>
+                <field name="entry_type"/>
+                <field name="date"/>
+                <filter name="today" string="Today"
+                        domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="this_week" string="This Week (7 Days)"
+                        domain="[('date', '&gt;=', (context_today() - datetime.timedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <filter name="this_season" string="This Season (120 Days)"
+                        domain="[('date', '&gt;=', (context_today() - datetime.timedelta(days=120)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="filter_date" string="Date" date="date"/>
+                <separator/>
+                <filter name="only_financial" string="Income &amp; Costs"
+                        domain="[('entry_type', 'in', ('income', 'diesel', 'maintenance'))]"/>
+                <filter name="only_utilization" string="Utilization"
+                        domain="[('entry_type', '=', 'utilization')]"/>
+                <group>
+                    <filter name="group_machine" string="Machine" context="{'group_by': 'machine_id'}"/>
+                    <filter name="group_type" string="Metric Type" context="{'group_by': 'entry_type'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Actions -->
     <record id="action_agri_owner_dashboard" model="ir.actions.act_window">
         <field name="name">Owner Dashboard</field>
         <field name="res_model">agri.owner.dashboard</field>
         <field name="view_mode">form</field>
         <field name="target">current</field>
+    </record>
+
+    <record id="action_agri_machine_income_cost" model="ir.actions.act_window">
+        <field name="name">Income vs Running Cost</field>
+        <field name="res_model">agri.machine.analytics</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="domain">[('entry_type', 'in', ('income', 'diesel', 'maintenance'))]</field>
+        <field name="search_view_id" ref="view_agri_machine_analytics_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_agri_machine_analytics_graph')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_agri_machine_analytics_pivot')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_agri_machine_analytics_list')})]"/>
+    </record>
+
+    <record id="action_agri_machine_utilization" model="ir.actions.act_window">
+        <field name="name">Machine Utilization &amp; Idle Time</field>
+        <field name="res_model">agri.machine.analytics</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="domain">[('entry_type', '=', 'utilization')]</field>
+        <field name="search_view_id" ref="view_agri_machine_analytics_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_agri_machine_analytics_util_graph')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_agri_machine_analytics_util_pivot')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('view_agri_machine_analytics_list')})]"/>
     </record>
 
 </odoo>

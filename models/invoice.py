@@ -1,5 +1,5 @@
-from odoo import api, fields, models, _
-from odoo.exceptions import ValidationError, UserError
+from odoo import Command, _, api, fields, models
+from odoo.exceptions import UserError, ValidationError
 
 
 class AccountMove(models.Model):
@@ -9,16 +9,14 @@ class AccountMove(models.Model):
         'agri.job.log',
         string='Agriculture Job',
         copy=False,
-        ondelete='restrict'
+        ondelete='restrict',
     )
-
     agri_tool_rental_id = fields.Many2one(
         'agri.tool.rental',
         string='Agriculture Tool Rental',
         copy=False,
-        ondelete='restrict'
+        ondelete='restrict',
     )
-
     agri_invoice_type = fields.Selection(
         [
             ('job', 'Machine Job'),
@@ -27,14 +25,35 @@ class AccountMove(models.Model):
         ],
         string='Agriculture Invoice Type',
         default='other',
-        copy=False
+        copy=False,
+    )
+    agri_payment_mode = fields.Selection(
+        [
+            ('cash', 'Cash'),
+            ('upi', 'UPI'),
+            ('credit', 'Credit / Khata (Pay after Mandi Sale)'),
+        ],
+        string='Agri Payment Mode',
+        default='credit',
+        copy=False,
+    )
+    agri_reminder_count = fields.Integer(
+        string='Reminders Logged',
+        default=0,
+        readonly=True,
+        copy=False,
+    )
+    agri_last_reminder_date = fields.Date(
+        string='Last Reminder Date',
+        readonly=True,
+        copy=False,
     )
 
     @api.constrains(
         'agri_job_log_id',
         'agri_tool_rental_id',
         'move_type',
-        'partner_id'
+        'partner_id',
     )
     def _check_agri_invoice_links(self):
         for rec in self:
@@ -56,7 +75,6 @@ class AccountMove(models.Model):
                     raise ValidationError(
                         _('Only completed jobs can be invoiced.')
                     )
-
                 if rec.partner_id != rec.agri_job_log_id.farmer_id:
                     raise ValidationError(
                         _('Invoice customer must match the job farmer.')
@@ -67,70 +85,114 @@ class AccountMove(models.Model):
                     raise ValidationError(
                         _('Tool rental must be returned or marked damaged before invoicing.')
                     )
-
                 if rec.partner_id != rec.agri_tool_rental_id.farmer_id:
                     raise ValidationError(
                         _('Invoice customer must match the rental farmer.')
                     )
 
+    def _get_zero_gst_tax(self, company):
+        Tax = self.env['account.tax'].sudo()
+        tax = Tax.search([
+            ('company_id', '=', company.id),
+            ('type_tax_use', '=', 'sale'),
+            ('amount_type', '=', 'percent'),
+            ('amount', '=', 0.0),
+            ('active', '=', True),
+        ], limit=1)
+        if not tax:
+            tax_group = self.env['account.tax.group'].sudo().search([
+                ('company_id', 'in', [company.id, False]),
+            ], limit=1)
+            vals = {
+                'name': '0% GST (Agri Exempt)',
+                'type_tax_use': 'sale',
+                'amount_type': 'percent',
+                'amount': 0.0,
+                'company_id': company.id,
+            }
+            if tax_group:
+                vals['tax_group_id'] = tax_group.id
+            tax = Tax.create(vals)
+        return tax
+
+    def _get_or_create_agri_service_product(self, name, list_price, tax):
+        Product = self.env['product.product'].sudo()
+        product = Product.search([
+            ('name', '=', name),
+            ('sale_ok', '=', True),
+        ], limit=1)
+        if not product:
+            vals = {
+                'name': name,
+                'type': 'service',
+                'sale_ok': True,
+                'purchase_ok': False,
+                'list_price': list_price,
+            }
+            if tax:
+                vals['taxes_id'] = [Command.set([tax.id])]
+            product = Product.create(vals)
+        return product
+
+    def _get_machine_type(self, job):
+        if job.machine_type:
+            return job.machine_type
+        label = (job.machine_id.display_name or '').lower()
+        if 'combine' in label or 'harvester' in label:
+            return 'combine_harvester'
+        if 'seed' in label or 'drill' in label:
+            return 'seed_drill'
+        return 'tractor_rotavator'
+
     def action_generate_agri_job_invoice(self):
         self.ensure_one()
-
         job = self.agri_job_log_id
-
         if not job:
             raise UserError(_('Please select an agriculture job first.'))
-
         if job.state != 'completed':
             raise UserError(_('Only completed jobs can be invoiced.'))
 
-        existing = self.search([
+        domain = [
             ('agri_job_log_id', '=', job.id),
             ('move_type', '=', 'out_invoice'),
             ('state', '!=', 'cancel'),
-            ('id', '!=', self.id),
-        ], limit=1)
-
-        if existing:
+        ]
+        if isinstance(self.id, int):
+            domain.append(('id', '!=', self.id))
+        if self.search(domain, limit=1):
             raise UserError(_('An invoice already exists for this job.'))
 
         machine_type = self._get_machine_type(job)
-
         pricing = self.env['agri.machine.pricing'].search([
             ('active', '=', True),
             ('machine_type', '=', machine_type),
         ], limit=1)
-
         if not pricing:
-            raise UserError(
-                _('Active machine pricing configuration was not found.')
-            )
+            raise UserError(_('Active machine pricing configuration was not found for "%s".', machine_type))
 
-        if not pricing.product_id:
-            raise UserError(
-                _('Please select an invoice service product in Machine Pricing.')
-            )
-
-        if pricing.billing_unit == 'hour':
-            quantity = job.billable_hours
-        else:
-            quantity = job.area_covered_acres
-
+        quantity = job.billable_hours if pricing.billing_unit == 'hour' else job.area_covered_acres
         if quantity <= 0:
-            raise UserError(
-                _('Job billing quantity must be greater than zero.')
-            )
+            raise UserError(_('Job billing quantity must be greater than zero.'))
+
+        company = job.company_id or self.env.company
+        zero_gst = self._get_zero_gst_tax(company)
+        product = pricing.product_id or self._get_or_create_agri_service_product(
+            pricing.name, pricing.rate, zero_gst
+        )
 
         invoice = self.create({
             'move_type': 'out_invoice',
             'partner_id': job.farmer_id.id,
+            'company_id': company.id,
             'agri_job_log_id': job.id,
             'agri_invoice_type': 'job',
-            'invoice_line_ids': [(0, 0, {
-                'product_id': pricing.product_id.id,
-                'name': pricing.name,
+            'agri_payment_mode': 'credit',
+            'invoice_line_ids': [Command.create({
+                'product_id': product.id,
+                'name': f'{pricing.name} ({job.name})',
                 'quantity': quantity,
                 'price_unit': pricing.rate,
+                'tax_ids': [Command.set([zero_gst.id])] if zero_gst else [],
             })],
         })
 
@@ -142,74 +204,91 @@ class AccountMove(models.Model):
             'target': 'current',
         }
 
-    def _get_machine_type(self, job):
-        raise UserError(
-            _(
-                'Machine type mapping is not configured yet. '
-                'It will be connected to the actual machine model '
-                'during Person 2 integration.'
-            )
-        )
-
     def action_generate_agri_rental_invoice(self):
         self.ensure_one()
-
         rental = self.agri_tool_rental_id
-
         if not rental:
-            raise UserError(
-                _('Please select an agriculture tool rental first.')
-            )
-
+            raise UserError(_('Please select an agriculture tool rental first.'))
         if rental.state not in ('returned', 'damaged'):
-            raise UserError(
-                _('Only returned or damaged rentals can be invoiced.')
-            )
+            raise UserError(_('Only returned or damaged rentals can be invoiced.'))
 
-        existing = self.search([
+        domain = [
             ('agri_tool_rental_id', '=', rental.id),
             ('move_type', '=', 'out_invoice'),
             ('state', '!=', 'cancel'),
-            ('id', '!=', self.id),
+        ]
+        if isinstance(self.id, int):
+            domain.append(('id', '!=', self.id))
+        if self.search(domain, limit=1):
+            raise UserError(_('An invoice already exists for this rental.'))
+
+        company = rental.company_id or self.env.company
+        zero_gst = self._get_zero_gst_tax(company)
+        tax_cmd = [Command.set([zero_gst.id])] if zero_gst else []
+
+        pricing = self.env['agri.machine.pricing'].search([
+            ('active', '=', True),
+            ('machine_type', '=', 'small_tools'),
         ], limit=1)
+        rental_rate = pricing.rate if pricing else 300.0
+        end_date = rental.actual_return_date or rental.expected_return_date
+        rental_days = max(1, (end_date - rental.checkout_date).days + 1) if (rental.checkout_date and end_date) else 1
 
-        if existing:
-            raise UserError(
-                _('An invoice already exists for this rental.')
-            )
+        rental_product = (
+            pricing.product_id if (pricing and pricing.product_id) else
+            self._get_or_create_agri_service_product(f'Tool Rental: {rental.tool_name}', rental_rate, zero_gst)
+        )
 
-        total_due = rental.extra_amount_due
+        lines = [
+            Command.create({
+                'product_id': rental_product.id,
+                'name': f'Tool Rental: {rental.tool_name} ({rental_days} day(s))',
+                'quantity': rental_days,
+                'price_unit': rental_rate,
+                'tax_ids': tax_cmd,
+            })
+        ]
 
-        if total_due <= 0:
-            raise UserError(
-                _(
-                    'No additional amount is due. '
-                    'The deposit covers the rental bill or a refund is due.'
-                )
-            )
+        if rental.late_fee > 0:
+            lines.append(Command.create({
+                'product_id': rental_product.id,
+                'name': f'Late Return Fee ({rental.late_days} day(s))',
+                'quantity': rental.late_days or 1,
+                'price_unit': rental.daily_rate,
+                'tax_ids': tax_cmd,
+            }))
 
-        product = self.env['product.product'].search([
-            ('name', '=', rental.tool_name),
-            ('sale_ok', '=', True),
-        ], limit=1)
+        if rental.damage_deduction > 0:
+            lines.append(Command.create({
+                'product_id': rental_product.id,
+                'name': 'Damage Deduction',
+                'quantity': 1,
+                'price_unit': rental.damage_deduction,
+                'tax_ids': tax_cmd,
+            }))
 
-        if not product:
-            raise UserError(
-                _('Create a saleable service product named "%s" first.')
-                % rental.tool_name
-            )
+        gross_total = (rental_days * rental_rate) + rental.late_fee + rental.damage_deduction
+        if rental.deposit_amount > 0:
+            applied_deposit = min(rental.deposit_amount, gross_total)
+            refund_note = ''
+            if rental.deposit_amount > gross_total:
+                refund_note = f' (Refund due: {rental.deposit_amount - gross_total:.2f})'
+            lines.append(Command.create({
+                'product_id': rental_product.id,
+                'name': f'Security Deposit Adjustment{refund_note}',
+                'quantity': 1,
+                'price_unit': -applied_deposit,
+                'tax_ids': tax_cmd,
+            }))
 
         invoice = self.create({
             'move_type': 'out_invoice',
             'partner_id': rental.farmer_id.id,
+            'company_id': company.id,
             'agri_tool_rental_id': rental.id,
             'agri_invoice_type': 'tool_rental',
-            'invoice_line_ids': [(0, 0, {
-                'product_id': product.id,
-                'name': 'Tool Rental: %s' % rental.tool_name,
-                'quantity': 1,
-                'price_unit': total_due,
-            })],
+            'agri_payment_mode': 'credit',
+            'invoice_line_ids': lines,
         })
 
         return {
@@ -219,3 +298,28 @@ class AccountMove(models.Model):
             'view_mode': 'form',
             'target': 'current',
         }
+
+    def action_log_payment_reminder(self):
+        today = fields.Date.context_today(self)
+        for rec in self:
+            if rec.move_type != 'out_invoice' or rec.state != 'posted':
+                raise UserError(_('Payment reminders can only be logged for posted customer invoices.'))
+            if rec.payment_state in ('paid', 'in_payment', 'reversed'):
+                raise UserError(_('This invoice is already settled.'))
+            rec.write({
+                'agri_reminder_count': rec.agri_reminder_count + 1,
+                'agri_last_reminder_date': today,
+            })
+            rec.message_post(
+                body=_(
+                    'Payment reminder #%(count)s logged for %(farmer)s. '
+                    'Amount due: %(due).2f %(currency)s. Due date: %(due_date)s. '
+                    'Mode: %(mode)s.',
+                    count=rec.agri_reminder_count,
+                    farmer=rec.partner_id.display_name,
+                    due=rec.amount_residual,
+                    currency=rec.currency_id.name,
+                    due_date=rec.invoice_date_due or _('Not set'),
+                    mode=dict(self._fields['agri_payment_mode'].selection).get(rec.agri_payment_mode, ''),
+                )
+            )

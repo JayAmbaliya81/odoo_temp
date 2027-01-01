@@ -26,6 +26,7 @@ access_agri_job_log,agri.job.log,agri.job.log,base.group_user,crud,
 access_agri_diesel_log,agri.diesel.log,agri.diesel.log,base.group_user,crud,
 access_agri_tool_rental,agri.tool.rental,agri.tool.rental,base.group_user,crud,
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 =======
 access_agri_subsidy_user,agri.subsidy.user,agri.subsidy.claim,base.group_user,crud,
@@ -35,3 +36,19 @@ access_agri_machine_pricing,agri.machine.pricing,agri.machine.pricing,base.group
 access_agri_maintenance_cost,agri.maintenance.cost,agri.maintenance.cost,base.group_user,crud,
 access_agri_owner_dashboard,agri.owner.dashboard,agri.owner.dashboard,base.group_user,crud,
 >>>>>>> 02144a1f0953493d021b64bec5efc252fb02fad4
+=======
+access_agri_subsidy_user,agri.subsidy.claim base user read,agri.subsidy.claim,base.group_user,r,"[('company_id', 'in', [False] + company_ids)]"
+access_agri_subsidy_accountant,agri.subsidy.claim accountant crud,agri.subsidy.claim,odoo_temp.group_agri_accountant,crud,"[('company_id', 'in', [False] + company_ids)]"
+access_agri_operator_payout_user,agri.operator.payout base user read,agri.operator.payout,base.group_user,r,"[('company_id', 'in', [False] + company_ids)]"
+access_agri_operator_payout_accountant,agri.operator.payout accountant crud,agri.operator.payout,odoo_temp.group_agri_accountant,crud,"[('company_id', 'in', [False] + company_ids)]"
+access_agri_khata_entry_user,agri.khata.entry base user cru,agri.khata.entry,base.group_user,cru,"[('company_id', 'in', [False] + company_ids)]"
+access_agri_khata_entry_accountant,agri.khata.entry accountant crud,agri.khata.entry,odoo_temp.group_agri_accountant,crud,"[('company_id', 'in', [False] + company_ids)]"
+access_agri_machine_pricing_user,agri.machine.pricing base user read,agri.machine.pricing,base.group_user,r,
+access_agri_machine_pricing_accountant,agri.machine.pricing accountant crud,agri.machine.pricing,odoo_temp.group_agri_accountant,crud,
+access_agri_maintenance_cost_user,agri.maintenance.cost base user read,agri.maintenance.cost,base.group_user,r,"[('company_id', 'in', [False] + company_ids)]"
+access_agri_maintenance_cost_accountant,agri.maintenance.cost accountant crud,agri.maintenance.cost,odoo_temp.group_agri_accountant,crud,"[('company_id', 'in', [False] + company_ids)]"
+access_agri_owner_dashboard_user,agri.owner.dashboard base user read,agri.owner.dashboard,base.group_user,r,
+access_agri_owner_dashboard_accountant,agri.owner.dashboard accountant crud,agri.owner.dashboard,odoo_temp.group_agri_accountant,crud,
+access_agri_machine_analytics_user,agri.machine.analytics base user read,agri.machine.analytics,base.group_user,r,"[('company_id', 'in', [False] + company_ids)]"
+access_agri_machine_analytics_accountant,agri.machine.analytics accountant read,agri.machine.analytics,odoo_temp.group_agri_accountant,r,"[('company_id', 'in', [False] + company_ids)]"
+>>>>>>> 08ed3612f57e24633b098615a03a9734b55f1755

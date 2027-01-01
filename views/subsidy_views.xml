@@ -9,13 +9,20 @@
             <list string="Subsidy Claims">
                 <field name="name"/>
                 <field name="machine_name"/>
-                <field name="total_machine_cost"/>
+                <field name="scheme_name" optional="hide"/>
+                <field name="government_reference" optional="show"/>
+                <field name="total_machine_cost" sum="Total Cost"/>
                 <field name="subsidy_percentage"/>
-                <field name="claim_amount"/>
-                <field name="received_amount"/>
-                <field name="pending_amount"/>
+                <field name="claim_amount" sum="Total Claimed"/>
+                <field name="received_amount" sum="Total Received"/>
+                <field name="pending_amount" sum="Total Pending"/>
                 <field name="submission_date"/>
-                <field name="status"/>
+                <field name="status" widget="badge"
+                       decoration-info="status == 'submitted'"
+                       decoration-warning="status == 'approved'"
+                       decoration-success="status == 'received'"
+                       decoration-danger="status == 'rejected'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
             </list>
         </field>
     </record>
@@ -26,31 +33,81 @@
         <field name="model">agri.subsidy.claim</field>
         <field name="arch" type="xml">
             <form string="Subsidy Claim">
+                <header>
+                    <button name="action_submit"
+                            string="Submit Claim"
+                            type="object"
+                            class="btn-primary"
+                            groups="odoo_temp.group_agri_accountant"
+                            invisible="status != 'draft'"/>
+                    <button name="action_approve"
+                            string="Mark Approved"
+                            type="object"
+                            class="btn-primary"
+                            groups="odoo_temp.group_agri_accountant"
+                            invisible="status != 'submitted'"/>
+                    <button name="action_reject"
+                            string="Reject"
+                            type="object"
+                            class="btn-secondary"
+                            groups="odoo_temp.group_agri_accountant"
+                            invisible="status != 'submitted'"/>
+                    <button name="action_mark_received"
+                            string="Mark Received"
+                            type="object"
+                            class="btn-primary"
+                            groups="odoo_temp.group_agri_accountant"
+                            invisible="status != 'approved'"/>
+                    <button name="action_reset_draft"
+                            string="Reset to Draft"
+                            type="object"
+                            class="btn-secondary"
+                            groups="odoo_temp.group_agri_accountant"
+                            invisible="status != 'rejected'"/>
+                    <field name="status" widget="statusbar"
+                           statusbar_visible="draft,submitted,approved,received"/>
+                </header>
                 <sheet>
-                   <group string="Claim Identification">
-                        <field name="name" string="Claim Reference"/>
-                   </group>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
 
                     <group>
-                        <group string="Machine Details">
-                            <field name="machine_name"/>
-                            <field name="total_machine_cost"/>
-                            <field name="currency_id"/>
+                        <group string="Machine &amp; Scheme Details">
+                            <field name="machine_id" readonly="status != 'draft'"/>
+                            <field name="machine_name" readonly="status != 'draft'"/>
+                            <field name="scheme_name"/>
+                            <field name="government_reference"/>
+                            <field name="total_machine_cost" readonly="status != 'draft'"/>
+                            <field name="currency_id" readonly="status != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="status != 'draft'"/>
                         </group>
 
-                        <group string="Subsidy Details">
-                            <field name="subsidy_percentage"/>
+                        <group string="Subsidy Calculation">
+                            <field name="subsidy_percentage" readonly="status != 'draft'"/>
                             <field name="claim_amount"/>
-                            <field name="received_amount"/>
+                            <field name="received_amount" readonly="status not in ('approved', 'received')"/>
                             <field name="pending_amount"/>
                         </group>
                     </group>
 
-                    <group string="Claim Information">
-                        <field name="submission_date"/>
-                        <field name="status"/>
+                    <group string="Claim Timeline">
+                        <group>
+                            <field name="submission_date" readonly="status == 'received'"/>
+                            <field name="approval_date" readonly="status in ('draft', 'received')"/>
+                            <field name="received_date" readonly="status not in ('approved', 'received')"/>
+                        </group>
                     </group>
+
+                    <notebook>
+                        <page string="Notes &amp; Remarks">
+                            <field name="notes" placeholder="Application details, officer remarks, bank reference..."/>
+                        </page>
+                    </notebook>
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -63,23 +120,24 @@
             <search string="Search Subsidy Claims">
                 <field name="name"/>
                 <field name="machine_name"/>
+                <field name="government_reference"/>
+                <field name="scheme_name"/>
                 <field name="status"/>
 
-                <filter name="draft"
-                        string="Draft"
-                        domain="[('status', '=', 'draft')]"/>
+                <filter name="draft" string="Draft" domain="[('status', '=', 'draft')]"/>
+                <filter name="submitted" string="Submitted" domain="[('status', '=', 'submitted')]"/>
+                <filter name="approved" string="Approved" domain="[('status', '=', 'approved')]"/>
+                <filter name="received" string="Received" domain="[('status', '=', 'received')]"/>
+                <filter name="rejected" string="Rejected" domain="[('status', '=', 'rejected')]"/>
+                <separator/>
+                <filter name="pending_receipt" string="Pending Receipt"
+                        domain="[('pending_amount', '&gt;', 0), ('status', '!=', 'rejected')]"/>
 
-                <filter name="submitted"
-                        string="Submitted"
-                        domain="[('status', '=', 'submitted')]"/>
-
-                <filter name="approved"
-                        string="Approved"
-                        domain="[('status', '=', 'approved')]"/>
-
-                <filter name="received"
-                        string="Received"
-                        domain="[('status', '=', 'received')]"/>
+                <group>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_submission_date" string="Submission Date" context="{'group_by': 'submission_date'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                </group>
             </search>
         </field>
     </record>

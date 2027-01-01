@@ -34,9 +34,19 @@
                             class="btn-primary" invisible="state != 'rented'"/>
                     <button name="action_mark_damaged" string="Mark Damaged" type="object"
                             class="btn-secondary" invisible="state != 'rented'"/>
+                    <button name="action_create_invoice" string="Create Invoice" type="object"
+                            class="btn-primary"
+                            groups="odoo_temp.group_agri_accountant"
+                            invisible="state not in ('returned', 'damaged') or invoice_count &gt; 0"/>
                     <field name="state" widget="statusbar" statusbar_visible="rented,returned,damaged"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoices" type="object" class="oe_stat_button"
+                                icon="fa-file-text-o" invisible="invoice_count == 0">
+                            <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                        </button>
+                    </div>
                     <div class="oe_title">
                         <h1>
                             <field name="name" readonly="1"/>
@@ -49,6 +59,7 @@
                             <field name="checkout_date"/>
                             <field name="expected_return_date"/>
                             <field name="actual_return_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                         <group string="Deposit &amp; Settlement">
                             <field name="daily_rate"/>

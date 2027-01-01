@@ -9,12 +9,42 @@
             <list string="Farmer Khata">
                 <field name="name"/>
                 <field name="farmer_id"/>
+                <field name="village_id" optional="show"/>
                 <field name="entry_date"/>
                 <field name="entry_type"/>
-                <field name="amount"/>
+                <field name="amount" sum="Total Amount"/>
+                <field name="signed_amount" sum="Net Pending Dues"/>
                 <field name="payment_mode"/>
-                <field name="invoice_id"/>
+                <field name="invoice_id" optional="show"/>
+                <field name="reminder_count" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
             </list>
+        </field>
+    </record>
+
+    <!-- Farmer Khata Pivot -->
+    <record id="view_agri_khata_entry_pivot" model="ir.ui.view">
+        <field name="name">agri.khata.entry.pivot</field>
+        <field name="model">agri.khata.entry</field>
+        <field name="arch" type="xml">
+            <pivot string="Pending Dues by Village &amp; Farmer">
+                <field name="village_id" type="row"/>
+                <field name="farmer_id" type="row"/>
+                <field name="entry_type" type="col"/>
+                <field name="signed_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Farmer Khata Graph -->
+    <record id="view_agri_khata_entry_graph" model="ir.ui.view">
+        <field name="name">agri.khata.entry.graph</field>
+        <field name="model">agri.khata.entry</field>
+        <field name="arch" type="xml">
+            <graph string="Pending Dues by Village" type="bar">
+                <field name="village_id" type="row"/>
+                <field name="signed_amount" type="measure"/>
+            </graph>
         </field>
     </record>
 
@@ -24,8 +54,14 @@
         <field name="model">agri.khata.entry</field>
         <field name="arch" type="xml">
             <form string="Farmer Khata Transaction">
+                <header>
+                    <button name="action_log_reminder"
+                            string="Log Payment Reminder"
+                            type="object"
+                            class="btn-secondary"
+                            invisible="entry_type != 'charge'"/>
+                </header>
                 <sheet>
-
                     <div class="oe_title">
                         <h1>
                             <field name="name"/>
@@ -35,16 +71,21 @@
                     <group>
                         <group string="Transaction Details">
                             <field name="farmer_id"/>
+                            <field name="village_id"/>
                             <field name="entry_date"/>
                             <field name="entry_type"/>
                             <field name="amount"/>
+                            <field name="signed_amount"/>
                             <field name="currency_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
                         </group>
 
-                        <group string="Payment Details">
+                        <group string="Payment &amp; Reminder Details">
                             <field name="payment_mode"/>
                             <field name="reference"/>
                             <field name="invoice_id"/>
+                            <field name="reminder_count"/>
+                            <field name="last_reminder_date"/>
                         </group>
                     </group>
 
@@ -58,8 +99,8 @@
                             <field name="notes"/>
                         </page>
                     </notebook>
-
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>
@@ -72,28 +113,21 @@
             <search string="Search Farmer Khata">
                 <field name="name"/>
                 <field name="farmer_id"/>
+                <field name="village_id"/>
                 <field name="invoice_id"/>
 
-                <filter name="charges"
-                        string="Charges"
-                        domain="[('entry_type','=','charge')]"/>
-
-                <filter name="payments"
-                        string="Payments"
-                        domain="[('entry_type','=','payment')]"/>
+                <filter name="charges" string="Charges" domain="[('entry_type','=','charge')]"/>
+                <filter name="payments" string="Payments" domain="[('entry_type','=','payment')]"/>
+                <separator/>
+                <filter name="credit_mode" string="Credit / Khata" domain="[('payment_mode','=','credit')]"/>
+                <filter name="cash_mode" string="Cash" domain="[('payment_mode','=','cash')]"/>
+                <filter name="upi_mode" string="UPI" domain="[('payment_mode','=','upi')]"/>
 
                 <group>
-                    <filter name="group_farmer"
-                            string="Farmer"
-                            context="{'group_by':'farmer_id'}"/>
-
-                    <filter name="group_type"
-                            string="Transaction Type"
-                            context="{'group_by':'entry_type'}"/>
-
-                    <filter name="group_date"
-                            string="Transaction Date"
-                            context="{'group_by':'entry_date'}"/>
+                    <filter name="group_village" string="Village" context="{'group_by':'village_id'}"/>
+                    <filter name="group_farmer" string="Farmer" context="{'group_by':'farmer_id'}"/>
+                    <filter name="group_type" string="Transaction Type" context="{'group_by':'entry_type'}"/>
+                    <filter name="group_date" string="Transaction Date" context="{'group_by':'entry_date'}"/>
                 </group>
             </search>
         </field>
@@ -103,8 +137,17 @@
     <record id="action_agri_khata" model="ir.actions.act_window">
         <field name="name">Farmer Khata</field>
         <field name="res_model">agri.khata.entry</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,pivot,graph,form</field>
         <field name="search_view_id" ref="view_agri_khata_entry_search"/>
+    </record>
+
+    <!-- Pending Dues by Village & Farmer Action -->
+    <record id="action_agri_khata_dues" model="ir.actions.act_window">
+        <field name="name">Pending Dues by Village &amp; Farmer</field>
+        <field name="res_model">agri.khata.entry</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="search_view_id" ref="view_agri_khata_entry_search"/>
+        <field name="context">{'search_default_group_village': 1, 'search_default_group_farmer': 1}</field>
     </record>
 
 </odoo>

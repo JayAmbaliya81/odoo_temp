@@ -32,9 +32,19 @@
                             class="btn-primary" invisible="state != 'draft'"/>
                     <button name="action_complete_job" string="Mark Completed" type="object"
                             class="btn-primary" invisible="state != 'in_progress'"/>
+                    <button name="action_create_invoice" string="Create Invoice" type="object"
+                            class="btn-primary"
+                            groups="odoo_temp.group_agri_accountant"
+                            invisible="state != 'completed' or invoice_count &gt; 0"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,completed"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoices" type="object" class="oe_stat_button"
+                                icon="fa-file-text-o" invisible="invoice_count == 0">
+                            <field name="invoice_count" widget="statinfo" string="Invoices"/>
+                        </button>
+                    </div>
                     <div class="oe_title">
                         <h1>
                             <field name="name" readonly="1"/>
@@ -44,8 +54,10 @@
                         <group string="Job Details">
                             <field name="farmer_id"/>
                             <field name="machine_id"/>
+                            <field name="machine_type"/>
                             <field name="operator_id"/>
                             <field name="work_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                         <group string="Metering &amp; Area">
                             <field name="start_hour_meter"/>

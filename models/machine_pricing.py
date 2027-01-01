@@ -18,6 +18,7 @@ class AgriMachinePricing(models.Model):
             ('tractor_rotavator', 'Tractor + Rotavator'),
             ('seed_drill', 'Seed Drill'),
             ('combine_harvester', 'Combine Harvester'),
+            ('small_tools', 'Small Tools'),
         ],
         string='Machine Type',
         required=True
@@ -27,6 +28,7 @@ class AgriMachinePricing(models.Model):
         [
             ('hour', 'Per Hour'),
             ('acre', 'Per Acre'),
+            ('day', 'Per Day'),
         ],
         string='Billing Unit',
         required=True

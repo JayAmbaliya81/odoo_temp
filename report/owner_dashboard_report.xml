@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_owner_dashboard" model="ir.actions.report">
+        <field name="name">Owner Analytics Summary</field>
+        <field name="model">agri.owner.dashboard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">odoo_temp.report_owner_dashboard_document</field>
+        <field name="binding_model_id" ref="model_agri_owner_dashboard"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_owner_dashboard_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Dharti Agri Rentals — Owner Analytics Summary</h2>
+                        <p>
+                            <strong>Period:</strong>
+                            <span t-field="o.period"/>
+                        </p>
+
+                        <h3>Financial Summary</h3>
+                        <table class="table table-sm table-bordered">
+                            <tbody>
+                                <tr>
+                                    <th>Total Income</th>
+                                    <td class="text-end"><span t-field="o.total_income"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Diesel Expenses</th>
+                                    <td class="text-end"><span t-field="o.diesel_expenses"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Maintenance Expenses</th>
+                                    <td class="text-end"><span t-field="o.maintenance_expenses"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Total Running Expenses</th>
+                                    <td class="text-end"><span t-field="o.total_expenses"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Net Income</th>
+                                    <td class="text-end"><strong><span t-field="o.net_income"/></strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Pending Farmer Dues (Khata)</th>
+                                    <td class="text-end"><span t-field="o.pending_dues"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Pending Subsidy Claims</th>
+                                    <td class="text-end"><span t-field="o.total_subsidy_pending"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h3>Machine Utilization</h3>
+                        <table class="table table-sm table-bordered">
+                            <tbody>
+                                <tr>
+                                    <th>Total Engine Hours</th>
+                                    <td class="text-end"><span t-field="o.total_engine_hours"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Billable Hours</th>
+                                    <td class="text-end"><span t-field="o.billable_hours"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Idle / Downtime Hours</th>
+                                    <td class="text-end"><span t-field="o.downtime_hours"/></td>
+                                </tr>
+                                <tr>
+                                    <th>Utilization (%)</th>
+                                    <td class="text-end"><span t-field="o.utilization_percent"/> %</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h3>Per-Machine Breakdown</h3>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Machine</th>
+                                    <th class="text-end">Income</th>
+                                    <th class="text-end">Diesel</th>
+                                    <th class="text-end">Maintenance</th>
+                                    <th class="text-end">Net Profit</th>
+                                    <th class="text-end">Billable Hrs</th>
+                                    <th class="text-end">Idle Hrs</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="o._get_machine_summary_rows()" t-as="row">
+                                    <tr>
+                                        <td><span t-esc="row['machine']"/></td>
+                                        <td class="text-end"><span t-esc="'%.2f' % row['income']"/></td>
+                                        <td class="text-end"><span t-esc="'%.2f' % row['diesel_cost']"/></td>
+                                        <td class="text-end"><span t-esc="'%.2f' % row['maintenance_cost']"/></td>
+                                        <td class="text-end"><span t-esc="'%.2f' % row['net_profit']"/></td>
+                                        <td class="text-end"><span t-esc="'%.2f' % row['billable_hours']"/></td>
+                                        <td class="text-end"><span t-esc="'%.2f' % row['idle_hours']"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
