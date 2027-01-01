@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem
+        id="menu_agri_owner_dashboard"
+        name="Owner Dashboard"
+        parent="menu_agri_field_tools_root"
+        action="action_agri_owner_dashboard"
+        sequence="5"
+    />
+
+    <menuitem
+        id="menu_agri_maintenance_cost"
+        name="Maintenance Expenses"
+        parent="menu_agri_field_tools_root"
+        action="action_agri_maintenance_cost"
+        sequence="40"
+    />
+
+</odoo>

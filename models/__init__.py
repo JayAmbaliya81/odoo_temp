@@ -9,3 +9,5 @@ from . import schedule
 from . import job_log
 from . import diesel_log
 from . import tool_rental
+from . import subsidy
+from . import operator_payout

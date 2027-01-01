@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_agri_owner_dashboard_form" model="ir.ui.view">
+        <field name="name">agri.owner.dashboard.form</field>
+        <field name="model">agri.owner.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="Owner Dashboard" create="0" edit="0" delete="0">
+                <sheet>
+
+                    <div class="oe_title">
+                        <h1> Agriculture Owner Dashboard </h1>
+                        <div class="text-muted">
+                            Financial and Machine Performance Overview
+                        </div>
+                    </div>
+
+                    <group string="Financial Overview" col="3">
+                        <field name="total_income" readonly="1"/>
+                        <field name="total_expenses" readonly="1"/>
+                        <field name="net_income" readonly="1"/>
+                        <field name="diesel_expenses" readonly="1"/>
+                        <field name="maintenance_expenses" readonly="1"/>
+                        <field name="pending_dues" readonly="1"/>
+                    </group>
+
+                    <group string="Machine Utilization" col="2">
+                        <field name="total_engine_hours" readonly="1"/>
+                        <field name="billable_hours" readonly="1"/>
+                        <field name="downtime_hours" readonly="1"/>
+                        <field name="utilization_percent" widget="percentage" readonly="1"/>
+                    </group>
+
+                    <group string="Quick Reports" col="2">
+                        <button name="action_view_farmer_dues"
+                                string="View Farmer Dues"
+                                type="object"
+                                class="btn-primary"/>
+
+                        <button name="action_view_jobs"
+                                string="View Completed Jobs"
+                                type="object"
+                                class="btn-secondary"/>
+
+                        <button name="action_view_diesel"
+                                string="View Diesel Expenses"
+                                type="object"
+                                class="btn-secondary"/>
+
+                        <button name="action_view_maintenance"
+                                string="View Maintenance Expenses"
+                                type="object"
+                                class="btn-secondary"/>
+                    </group>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_agri_owner_dashboard" model="ir.actions.act_window">
+        <field name="name">Owner Dashboard</field>
+        <field name="res_model">agri.owner.dashboard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+</odoo>

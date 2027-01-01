@@ -1,3 +1,4 @@
+
 {
     'name': 'Dharti Agri Rentals',
     'version': '20.0.2.0.0',
@@ -59,45 +60,14 @@ Part 3: Dharti Field & Tools
         # Security
         'security/agri_booking_security.xml',
         'security/ir.access.csv',
+        'views/subsidy_views.xml',
+        'views/operator_payout_views.xml',
+        'views/khata_views.xml',
+        'views/invoice_views.xml',  
+        'views/menu_views.xml',
+         ],
 
-        # Master Data
-        'data/ir_sequence_data.xml',
-        'data/agri_district_village_data.xml',
-        'data/agri_group_rate_data.xml',
-        'data/dispatch_guard.xml',
-
-        # Booking Desk Wizards
-        'wizard/agri_call_note_wizard_views.xml',
-
-        # Booking Desk Views
-        'views/agri_district_views.xml',
-        'views/agri_village_views.xml',
-        'views/res_partner_views.xml',
-        'views/agri_field_views.xml',
-        'views/agri_group_rate_views.xml',
-        'views/agri_booking_views.xml',
-
-        # Machine Management Views
-        'views/machine_views.xml',
-        'views/schedule_views.xml',
-
-        # Machine Management Wizards
-        'wizard/reschedule_views.xml',
-
-        # Menus
-        'views/agri_booking_menus.xml',
-        'views/menus.xml',
-
-        # Field & Tools Views
-        'views/job_log_views.xml',
-        'views/diesel_log_views.xml',
-        'views/tool_rental_views.xml',
-
-        # Scheduled Actions
-        'data/cron.xml',
-    ],
-
-    'installable': True,
     'application': True,
-    'auto_install': False,
+    'installable': True,
+    'license': 'LGPL-3',
 }

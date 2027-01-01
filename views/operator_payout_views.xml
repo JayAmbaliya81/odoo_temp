@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Operator Payout List -->
+    <record id="view_agri_operator_payout_list" model="ir.ui.view">
+        <field name="name">agri.operator.payout.list</field>
+        <field name="model">agri.operator.payout</field>
+        <field name="arch" type="xml">
+            <list string="Operator Payouts">
+                <field name="name"/>
+                <field name="job_log_id"/>
+                <field name="operator_id"/>
+                <field name="work_date"/>
+                <field name="billable_hours"/>
+                <field name="hourly_rate"/>
+                <field name="total_payout"/>
+                <field name="payment_status"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Operator Payout Form -->
+    <record id="view_agri_operator_payout_form" model="ir.ui.view">
+        <field name="name">agri.operator.payout.form</field>
+        <field name="model">agri.operator.payout</field>
+        <field name="arch" type="xml">
+            <form string="Operator Payout">
+
+                <header>
+                    <button name="action_approve"
+                            type="object"
+                            string="Approve"
+                            class="btn-primary"
+                            invisible="payment_status != 'draft'"/>
+
+                    <button name="action_mark_paid"
+                            type="object"
+                            string="Mark as Paid"
+                            class="btn-primary"
+                            invisible="payment_status != 'approved'"/>
+
+                    <field name="payment_status"
+                           widget="statusbar"
+                           statusbar_visible="draft,approved,paid"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Job Details">
+                            <field name="job_log_id"/>
+                            <field name="operator_id"/>
+                            <field name="work_date"/>
+                            <field name="billable_hours"/>
+                        </group>
+
+                        <group string="Payment Details">
+                            <field name="hourly_rate"/>
+                            <field name="total_payout"/>
+                            <field name="currency_id"/>
+                            <field name="payment_date"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Operator Payout Search -->
+    <record id="view_agri_operator_payout_search" model="ir.ui.view">
+        <field name="name">agri.operator.payout.search</field>
+        <field name="model">agri.operator.payout</field>
+        <field name="arch" type="xml">
+            <search string="Search Operator Payouts">
+                <field name="name"/>
+                <field name="operator_id"/>
+                <field name="job_log_id"/>
+
+                <filter name="draft"
+                        string="Draft"
+                        domain="[('payment_status','=','draft')]"/>
+
+                <filter name="approved"
+                        string="Approved"
+                        domain="[('payment_status','=','approved')]"/>
+
+                <filter name="paid"
+                        string="Paid"
+                        domain="[('payment_status','=','paid')]"/>
+
+                <group expand="0" string="Group By">
+                    <filter name="group_operator"
+                            string="Operator"
+                            context="{'group_by':'operator_id'}"/>
+
+                    <filter name="group_status"
+                            string="Payment Status"
+                            context="{'group_by':'payment_status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Operator Payout Action -->
+    <record id="action_agri_operator_payout" model="ir.actions.act_window">
+        <field name="name">Operator Payouts</field>
+        <field name="res_model">agri.operator.payout</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_agri_operator_payout_search"/>
+    </record>
+
+</odoo>
