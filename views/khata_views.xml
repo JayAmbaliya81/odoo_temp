@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Khata List View -->
+    <record id="view_agri_khata_entry_list" model="ir.ui.view">
+        <field name="name">agri.khata.entry.list</field>
+        <field name="model">agri.khata.entry</field>
+        <field name="arch" type="xml">
+            <list string="Farmer Khata">
+                <field name="name"/>
+                <field name="farmer_id"/>
+                <field name="entry_date"/>
+                <field name="entry_type"/>
+                <field name="amount"/>
+                <field name="payment_mode"/>
+                <field name="reference"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Khata Form View -->
+    <record id="view_agri_khata_entry_form" model="ir.ui.view">
+        <field name="name">agri.khata.entry.form</field>
+        <field name="model">agri.khata.entry</field>
+        <field name="arch" type="xml">
+            <form string="Farmer Khata Transaction">
+                <sheet>
+
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group string="Transaction Details">
+                            <field name="farmer_id"/>
+                            <field name="entry_date"/>
+                            <field name="entry_type"/>
+                            <field name="amount"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+
+                        <group string="Payment Details">
+                            <field name="payment_mode"/>
+                            <field name="reference"/>
+                            <field name="invoice_id"/>
+                        </group>
+                    </group>
+
+                    <group string="Related Records">
+                        <field name="job_log_id"/>
+                        <field name="tool_rental_id"/>
+                    </group>
+
+                    <group string="Notes">
+                        <field name="notes"/>
+                    </group>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Khata Search View -->
+    <record id="view_agri_khata_entry_search" model="ir.ui.view">
+        <field name="name">agri.khata.entry.search</field>
+        <field name="model">agri.khata.entry</field>
+        <field name="arch" type="xml">
+            <search string="Search Farmer Khata">
+                <field name="name"/>
+                <field name="farmer_id"/>
+                <field name="entry_type"/>
+                <field name="payment_mode"/>
+
+                <filter name="charges"
+                        string="Charges"
+                        domain="[('entry_type', '=', 'charge')]"/>
+
+                <filter name="payments"
+                        string="Payments"
+                        domain="[('entry_type', '=', 'payment')]"/>
+
+                <group expand="0" string="Group By">
+                    <filter name="group_farmer"
+                            string="Farmer"
+                            context="{'group_by': 'farmer_id'}"/>
+                    <filter name="group_type"
+                            string="Transaction Type"
+                            context="{'group_by': 'entry_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Khata Action -->
+    <record id="action_agri_khata" model="ir.actions.act_window">
+        <field name="name">Farmer Khata</field>
+        <field name="res_model">agri.khata.entry</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id"
+               ref="view_agri_khata_entry_search"/>
+    </record>
+
+</odoo>

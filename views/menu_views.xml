@@ -8,4 +8,25 @@
         sequence="50"
     />
 
+        <menuitem
+        id="menu_agri_operator_payout"
+        name="Operator Payouts"
+        action="action_agri_operator_payout"
+        sequence="60"
+    />
+
+    <menuitem
+        id="menu_agri_khata"
+        name="Farmer Khata"
+        action="action_agri_khata"
+        sequence="70"
+    />
+
+    <menuitem
+    id="menu_agri_customer_invoices"
+    name="Agriculture Invoices"
+    action="action_agri_customer_invoices"
+    sequence="80"
+/>
+
 </odoo>

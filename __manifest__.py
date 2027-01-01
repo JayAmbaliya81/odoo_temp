@@ -20,7 +20,10 @@
     'data': [
         'security/ir.access.csv',
         'views/subsidy_views.xml',
-         'views/menu_views.xml',
+        'views/operator_payout_views.xml',
+        'views/khata_views.xml',
+        'views/invoice_views.xml',  
+        'views/menu_views.xml',
          ],
 
     'application': True,
