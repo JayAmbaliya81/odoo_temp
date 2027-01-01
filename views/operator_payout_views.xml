@@ -100,7 +100,7 @@
                         string="Paid"
                         domain="[('payment_status','=','paid')]"/>
 
-                <group expand="0" string="Group By">
+                <group>
                     <filter name="group_operator"
                             string="Operator"
                             context="{'group_by':'operator_id'}"/>

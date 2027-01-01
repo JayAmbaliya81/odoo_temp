@@ -25,5 +25,9 @@ access_agri_reschedule_wizard,agri.reschedule.wizard manager,agri.reschedule.wiz
 access_agri_job_log,agri.job.log,agri.job.log,base.group_user,crud,
 access_agri_diesel_log,agri.diesel.log,agri.diesel.log,base.group_user,crud,
 access_agri_tool_rental,agri.tool.rental,agri.tool.rental,base.group_user,crud,
-id,name,model_id,group_id/id,operation,domain
 access_agri_subsidy_user,agri.subsidy.user,agri.subsidy.claim,base.group_user,crud,
+access_agri_operator_payout,agri.operator.payout,agri.operator.payout,base.group_user,crud,
+access_agri_khata_entry,agri.khata.entry,agri.khata.entry,base.group_user,crud,
+access_agri_machine_pricing,agri.machine.pricing,agri.machine.pricing,base.group_user,crud,
+access_agri_maintenance_cost,agri.maintenance.cost,agri.maintenance.cost,base.group_user,crud,
+access_agri_owner_dashboard,agri.owner.dashboard,agri.owner.dashboard,base.group_user,crud,

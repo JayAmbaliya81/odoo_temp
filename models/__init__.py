@@ -11,3 +11,7 @@ from . import diesel_log
 from . import tool_rental
 from . import subsidy
 from . import operator_payout
+from . import khata
+from . import invoice
+from . import machine_pricing
+from . import owner_dashboard

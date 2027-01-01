@@ -65,10 +65,7 @@ class AgriMachinePricing(models.Model):
                     _('Rental rate must be greater than zero.')
                 )
 
-    _sql_constraints = [
-        (
-            'unique_machine_type',
-            'unique(machine_type)',
-            'Pricing for this machine type already exists.'
-        )
-    ]
+    _unique_machine_type = models.Constraint(
+        'UNIQUE(machine_type)',
+        'Pricing for this machine type already exists.',
+    )
